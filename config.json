@@ -1,0 +1,43 @@
+{
+  "app_name": "Game++",
+  "author": "NgNamm",
+  "theme": "cyber_dark",
+  "saturation": 1.65,
+  "contrast": 1.05,
+  "brightness": 0.02,
+  "whitelist": [
+    "VALORANT-Win64-Shipping.exe"
+  ],
+  "profiles": {
+    "VALORANT-Win64-Shipping.exe": {
+      "use_custom": true,
+      "saturation": 1.7,
+      "contrast": 1.06,
+      "brightness": 0.02
+    }
+  },
+  "night_warmth_enabled": false,
+  "night_warmth": 0.0,
+  "hud_mode": "in_game",
+  "hud_position": "top_center",
+  "hud_opacity": 1.0,
+  "hud_items": {
+    "brand": true,
+    "fps": true,
+    "fps_low": false,
+    "frametime": false,
+    "cpu_temp": true,
+    "cpu_load": true,
+    "gpu_temp": true,
+    "gpu_load": true,
+    "ram": false
+  },
+  "screenshot_watermark": true,
+  "screenshot_clipboard": true,
+  "thermal_alert_enabled": false,
+  "gpu_temp_limit_c": 85.0,
+  "cpu_temp_limit_c": 92.0,
+  "hotkeys_enabled": true,
+  "start_with_windows": false,
+  "poll_interval_ms": 400
+}

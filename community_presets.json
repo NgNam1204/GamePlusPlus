@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "maintainer": "NgNamm",
+  "presets": [
+    {
+      "id": "val_pro",
+      "name_vi": "🎯 Valorant — Thi Đấu Rực Nét (Pro Esports)",
+      "name_en": "🎯 Valorant — Pro Competitive Vibrance",
+      "tag": "VALPRO",
+      "saturation": 1.75,
+      "contrast": 1.08,
+      "brightness": 0.02,
+      "warmth": 0.0,
+      "author": "NgNamm"
+    },
+    {
+      "id": "val_dark_map",
+      "name_vi": "🌑 Valorant — Sáng Góc Khuất (Bind / Lotus / Omen)",
+      "name_en": "🌑 Valorant — Dark Corners Boost (Bind / Lotus)",
+      "tag": "VALDARK",
+      "saturation": 1.70,
+      "contrast": 1.12,
+      "brightness": 0.05,
+      "warmth": 0.0,
+      "author": "NgNamm"
+    },
+    {
+      "id": "val_antiglare",
+      "name_vi": "☀️ Valorant — Chống Chói Nắng (Breeze / Abyss)",
+      "name_en": "☀️ Valorant — Anti-Glare Balanced (Breeze / Abyss)",
+      "tag": "VALSUN",
+      "saturation": 1.60,
+      "contrast": 1.04,
+      "brightness": -0.02,
+      "warmth": 0.0,
+      "author": "NgNamm"
+    },
+    {
+      "id": "cs2_vibrance",
+      "name_vi": "🔫 Counter-Strike 2 — Tách Nền Địch Cực Đại",
+      "name_en": "🔫 Counter-Strike 2 — Max Enemy Visibility",
+      "tag": "CS2PRO",
+      "saturation": 1.82,
+      "contrast": 1.10,
+      "brightness": 0.03,
+      "warmth": 0.0,
+      "author": "NgNamm"
+    },
+    {
+      "id": "pubg_foliage",
+      "name_vi": "🌿 PUBG / Battle Royale — Nhìn Rõ Trong Cỏ & Bóng Râm",
+      "name_en": "🌿 PUBG / Battle Royale — Foliage & Shadow Spotter",
+      "tag": "PUBG",
+      "saturation": 1.62,
+      "contrast": 1.14,
+      "brightness": 0.04,
+      "warmth": 0.0,
+      "author": "NgNamm"
+    },
+    {
+      "id": "apex_track",
+      "name_vi": "⚡ Apex Legends — Tương Phản Tốc Độ Cao",
+      "name_en": "⚡ Apex Legends — High-Speed Tracking",
+      "tag": "APEX",
+      "saturation": 1.68,
+      "contrast": 1.07,
+      "brightness": 0.02,
+      "warmth": 0.0,
+      "author": "NgNamm"
+    },
+    {
+      "id": "aaa_cinema",
+      "name_vi": "🎬 Game AAA / Wukong — Điện Ảnh Sâu Màu (Cinema)",
+      "name_en": "🎬 AAA Story / Wukong — Deep Cinema Contrast",
+      "tag": "CINEMA",
+      "saturation": 1.30,
+      "contrast": 1.12,
+      "brightness": -0.01,
+      "warmth": 0.0,
+      "author": "NgNamm"
+    },
+    {
+      "id": "night_chill",
+      "name_vi": "🌙 Đọc Tài Liệu / Ban Đêm — Dịu Mắt Chống Mỏi",
+      "name_en": "🌙 Night Reading / Coding — Warm Eye Comfort",
+      "tag": "NIGHT",
+      "saturation": 1.00,
+      "contrast": 0.96,
+      "brightness": -0.02,
+      "warmth": 0.42,
+      "author": "NgNamm"
+    }
+  ]
+}

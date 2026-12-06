@@ -1,0 +1,15 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PyInstaller build artifacts
+build/
+dist/
+*.spec
+
+# Logs & temporary files
+*.log
+*.tmp
+*.exe.new
+_update_gameplusplus.cmd

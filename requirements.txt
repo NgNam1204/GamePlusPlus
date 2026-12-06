@@ -1,0 +1,6 @@
+pywin32>=306
+psutil>=5.9.0
+pystray>=0.19.5
+Pillow>=10.0.0
+customtkinter>=5.2.0
+nvidia-ml-py>=12.535.0
