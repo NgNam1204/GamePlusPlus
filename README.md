@@ -16,7 +16,7 @@
 [![Anti-Cheat](https://img.shields.io/badge/Anti--Cheat-100%25%20Safe%20(Vanguard%20%2F%20FACEIT%20%2F%20VAC)-FF4655?style=for-the-badge)](#)
 [![License](https://img.shields.io/badge/License-MIT-6366F1?style=for-the-badge)](LICENSE)
 
-[**🇻🇳 Giới Thiệu (Tiếng Việt)**](#-giới-thiệu-tiếng-việt) • [**🇬🇧 Overview (English)**](#-overview-english) • [**📥 Tải Bản `.exe` (Releases)**](../../releases) • [**🔗 Mã Màu Mẫu (Preset Codes)**](#-mã-màu-chuẩn-thi-đấu-sample-gpp-codes)
+[**🌐 Trang Chủ Website (Live Demo & Tải Nhanh)**](https://ngnam1204.github.io/GamePlusPlus/) • [**🇻🇳 Giới Thiệu (Tiếng Việt)**](#-giới-thiệu-tiếng-việt) • [**🇬🇧 Overview (English)**](#-overview-english) • [**📥 Tải Bản `.exe` (Releases)**](../../releases) • [**🔗 Mã Màu Mẫu (Preset Codes)**](#-mã-màu-chuẩn-thi-đấu-sample-gpp-codes)
 
 </div>
 
