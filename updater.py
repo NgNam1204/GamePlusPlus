@@ -125,7 +125,6 @@ def check_github_update(
         )
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
-            # Kho mới tạo hoặc chưa có bản phát hành thứ 2 -> đang là bản mới nhất
             return UpdateCheckResult(
                 checked_ok=True,
                 has_update=False,
@@ -133,6 +132,31 @@ def check_github_update(
                 latest_version=current_version,
                 release_url=f"https://github.com/{slug}/releases",
             )
+        if exc.code in (403, 429):
+            # Dự phòng khi người dùng bật Cloudflare WARP / VPN bị giới hạn IP trên api.github.com:
+            # Đọc trực tiếp URL chuyển hướng (302 Location) từ trang releases/latest (không giới hạn rate-limit)
+            try:
+                web_url = f"https://github.com/{slug}/releases/latest"
+                wreq = urllib.request.Request(
+                    web_url,
+                    headers={"User-Agent": f"GamePlusPlus-Updater/{current_version}"},
+                )
+                with urllib.request.urlopen(wreq, timeout=timeout) as wresp:
+                    final_url = wresp.geturl()
+                if "/releases/tag/" in final_url:
+                    raw_tag = final_url.rsplit("/releases/tag/", 1)[-1].split("?")[0].strip("/")
+                    clean_ver = raw_tag.lstrip("vV") or current_version
+                    dl_url = f"https://github.com/{slug}/releases/download/{raw_tag}/Game%2B%2B.exe"
+                    return UpdateCheckResult(
+                        checked_ok=True,
+                        has_update=is_newer_version(clean_ver, current_version),
+                        current_version=current_version,
+                        latest_version=clean_ver,
+                        release_url=final_url,
+                        download_url=dl_url,
+                    )
+            except Exception:
+                pass
         return UpdateCheckResult(
             checked_ok=False,
             has_update=False,
