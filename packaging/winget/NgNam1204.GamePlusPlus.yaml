@@ -1,0 +1,8 @@
+# Created for WinGet Community Repository (winget-pkgs)
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.version.1.6.0.schema.json
+
+PackageIdentifier: NgNam1204.GamePlusPlus
+PackageVersion: 4.0.0
+DefaultLocale: en-US
+ManifestType: version
+ManifestVersion: 1.6.0

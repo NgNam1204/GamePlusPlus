@@ -6,12 +6,12 @@
 
 # ⚡ Game++ v4.0 — Native C++20 Pro Gaming Display, HUD & Telemetry Suite
 
-**1.56 MB Standalone C++20 Binary • ~2–4 MB In-Game RAM • Hybrid DWM 5×5 & NVAPI Color Engine • GDI+ Click-Through HUD • WDDM Kernel Uncapped FPS**
+**~300–658 KB Standalone C++20 Binary • ~2–4 MB In-Game RAM • Hybrid DWM 5×5 + NVAPI/ADLX/IGCL • GDI+ HUD & Crosshair • WDDM/ETW FPS • Deep Link `gamepp://`**
 
 *Designed & Crafted **By NgNamm***
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-00D4FF?style=for-the-badge&logo=windows&logoColor=white)](#)
-[![Core](https://img.shields.io/badge/Core-Native%20C%2B%2B20%20(1.56%20MB)-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)](#)
+[![Core](https://img.shields.io/badge/Core-Native%20C%2B%2B20%20(%3C660%20KB)-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)](#)
 [![RAM](https://img.shields.io/badge/In--Game%20RAM-~2--4%20MB-10B981?style=for-the-badge)](#)
 [![Anti-Cheat](https://img.shields.io/badge/Anti--Cheat-100%25%20Safe%20(Vanguard%20%2F%20FACEIT%20%2F%20VAC)-FF4655?style=for-the-badge)](#)
 [![License](https://img.shields.io/badge/License-MIT-6366F1?style=for-the-badge)](LICENSE)
@@ -25,20 +25,20 @@
 ## 🇻🇳 Giới Thiệu (Tiếng Việt)
 
 **Game++ v4.0.0 (Native C++20 Edition)** *(phát triển bởi **NgNamm**)* là bước lột xác toàn diện từ nguyên mẫu Python sang **kiến trúc C++20 gốc siêu nhẹ**:
-- **Dung lượng độc lập chỉ `1.56 MB`** (nhỏ hơn **92%** so với bản v3.0 `19.2 MB`), chạy ngay lập tức không cần cài đặt bất kỳ thư viện phụ trợ nào.
-- **Chỉ tốn `~1.8 – 4.1 MB RAM` khi chiến Game:** Giao diện bảng điều khiển sử dụng cơ chế **On-Demand Lifecycle** — chỉ khởi tạo khi bạn mở cài đặt và **tự động hủy toàn bộ tiến trình giao diện (`0` tiến trình phụ) + giải phóng bộ nhớ đệm ngay khi bấm đóng (`X`) xuống khay hệ thống**.
+- **Dung lượng độc lập siêu nhỏ (`~300–450 KB` bản MSVC CI / `657.5 KB` bản MinGW static):** Nén toàn bộ giao diện bằng Windows Compression API (`cabinet.dll` MSZIP), loại bỏ hoàn toàn `<iostream>/<sstream>` và không dùng UPX — chạy ngay lập tức không cần cài thư viện phụ trợ.
+- **Chỉ tốn `~1.8 – 4.1 MB RAM` & `< 0.1% CPU` khi chiến Game:** Giao diện bảng điều khiển sử dụng cơ chế **On-Demand Lifecycle** (`Microsoft::WRL::ComPtr` WebView2) và chuyển đổi hồ sơ game thuần sự kiện qua `SetWinEventHook` (`0% CPU` polling).
 - **Hệ thống giao diện đồng bộ tương phản cao (`Obsidian Pro Dark` & `Daylight Studio Light`):** Đồng bộ màu thanh tiêu đề gốc Windows 11 (`DWM Immersive Theme`) và chuẩn hóa độ tương phản chữ WCAG AAA ở cả chế độ Sáng lẫn Tối — dịu mắt, rõ nét tuyệt đối trên mọi màn hình.
 
 ### ✨ Đột Phá Công Nghệ Ở Phiên Bản v4.0.0
 
 | Hạng mục | Công nghệ C++20 Native trong Game++ v4.0 |
 | :--- | :--- |
-| 🎨 **Lõi màu Hybrid: DWM 5×5 + NVAPI** | Mặc định dùng **DWM 5×5 GPU Color Matrix** (`Magnification.dll` trên luồng TLS chuyên biệt — tương thích 100% Laptop Gaming Optimus xuất hình qua iGPU Intel/AMD lẫn mọi card đồ họa), đồng thời tích hợp **NVAPI Hardware Digital Vibrance** (`nvapi64.dll`) tùy chọn cho PC cắm màn hình trực tiếp vào card rời NVIDIA. |
-| 🖥️ **Thanh HUD GDI+ Per-Pixel Alpha** | Vẽ trực tiếp bằng Win32 `UpdateLayeredWindow` (`ULW_ALPHA`) khử răng cưa mượt tuyệt đối (loại bỏ hoàn toàn viền răng cưa color-key cũ), **xuyên chuột 100%** (`WS_EX_TRANSPARENT`), 6 góc neo & 9 chỉ số độc lập, tốn `0.00% CPU` khi khung hình ổn định. |
-| 📊 **Đo FPS Phần Cứng WDDM Kernel** | Truy vấn trực tiếp `D3DKMTQueryStatistics` (`VIDPNSOURCE`, `hProcess = NULL`) không cần quyền Admin — đo chuẩn FPS thực tế vượt trần tần số quét (`144–500+ FPS`) cả trong chế độ *DirectX Independent Flip*, kèm `1% Low`, `Frametime`, GPU `NVML` và nhiệt độ CPU `PDH`. |
-| 📸 **Chụp Ảnh Chuẩn Màu `< 2ms`** | Bộ biến đổi điểm ảnh cố định C++20 (`10-bit Fixed-Point`) nhân trực tiếp ma trận màu 5×5 đang bật lên toàn bộ khung hình Full HD chỉ trong **`< 2 mili-giây`**, xuất file `.PNG` kèm Watermark tinh tế và chép thẳng `CF_DIB` vào Clipboard để `Ctrl + V` lên Discord ngay. |
-| 🔗 **Kho Preset & Mã `GPP-Code`** | Chia sẻ cấu hình màu qua chuỗi mã gọn nhẹ (VD: `GPP1-VALPRO-S175-C108-B+02-W00`), tích hợp sẵn 8 Preset chuẩn Esports/AAA và đồng bộ đám mây qua `WinHTTP`. |
-| ⌨️ **Phím Tắt Động & Tự Cập Nhật** | Bộ thu phím trực tiếp (`RegisterHotKey` — không hook bàn phím cấp thấp), khóa bảo vệ phím `WASD`, chuẩn chuột `1:1 Raw Esports` và tự cập nhật 1 chạm từ GitHub Releases. |
+| 🎨 **Lõi màu Hybrid đa hãng GPU** | Mặc định dùng **DWM 5×5 GPU Color Matrix** (`Magnification.dll` trên luồng TLS chuyên biệt — tương thích 100% Laptop Gaming Optimus), đồng thời tích hợp **NVIDIA NVAPI** (`nvapi64.dll`), **AMD ADLX** (`amdadlx64.dll`) và **Intel IGCL** (`ControlLib.dll`) qua interface trừu tượng `IHardwareColorBackend`. |
+| 🖥️ **HUD GDI+ & Tâm Ngắm Tĩnh (Crosshair)** | Vẽ trực tiếp bằng Win32 `UpdateLayeredWindow` (`ULW_ALPHA`), tái sử dụng toàn bộ tài nguyên GDI+ với dirty-check chặt (`0` syscall khi tĩnh), **xuyên chuột 100%**, 6 góc neo, 9 chỉ số & **Static Crosshair 64×64** tùy biến (`0% CPU`). |
+| 📊 **WDDM Kernel + Tùy chọn Pro ETW FPS** | Truy vấn `D3DKMTQueryStatistics` (`VIDPNSOURCE`, `hProcess = NULL`) không cần Admin, kèm tùy chọn **Pro Telemetry (ETW `Microsoft-Windows-DxgKrnl`)** đo chính xác `1% Low` & `Frametime` riêng theo từng tiến trình game (tự fallback về WDDM nếu thiếu quyền). |
+| 📸 **Chụp Ảnh SIMD AVX2 (`0.88 ms` @ 1080p)** | Vector hóa phép nhân ma trận 5×5 fixed-point bằng **AVX2 / SSE2** với runtime `CPUID`/`XGETBV` fallback (nhanh hơn **7.4×**), lưu PNG gốc GDI+ và chép thẳng `CF_DIB` vào Clipboard. |
+| 🔗 **Deep Link `gamepp://` & Mã `GPP-Code`** | Bấm 1 nút trên Website để áp thẳng mã màu vào Game++ đang chạy qua URI `HKCU\Software\Classes\gamepp` + **Named Pipe khóa theo User SID** (không cần Admin), hỗ trợ chia sẻ qua URL `?code=GPP1-...`. |
+| ⚙️ **Tự Động Hóa & Bảo Mật Chuỗi Cung Ứng** | Tùy chọn tự tăng **tần số quét (Hz)** & **High Performance Power Plan** khi vào game (tự khôi phục khi thoát), chống DLL Hijacking (`LOAD_LIBRARY_SEARCH_SYSTEM32`), xác thực cập nhật **Ed25519** (Fail-Closed) + phím khẩn cấp `Ctrl+Alt+Shift+R`. |
 
 ---
 
@@ -61,8 +61,9 @@ Sao chép bất kỳ mã nào dưới đây $\rightarrow$ Mở **Game++** $\righ
 
 **Game++ v4.0.0 (Native C++20 Edition)** *(crafted **By NgNamm**)* is an ultra-lean Windows display enhancer, per-pixel alpha GDI+ hardware HUD, and WDDM kernel FPS telemetry suite built for competitive gamers.
 
-- **Ultra-Lean Native Footprint:** `1.56 MB` standalone 64-bit C++20 executable consuming just **`~1.8–4.1 MB` RAM** in-game thanks to its On-Demand WebView2 Settings architecture (destroys UI controller & trims working set automatically when closed to System Tray).
-- **Hybrid Color Engine (`DWM 5×5` + `NVAPI`):** Works universally on Intel/AMD Optimus Gaming Laptops via OS-level `Magnification.dll` 5×5 GPU matrices while also supporting direct hardware Digital Vibrance via `nvapi64.dll` on desktop NVIDIA GPUs.
+- **Ultra-Lean Native Footprint:** `~300–658 KB` standalone 64-bit C++20 executable consuming just **`~1.8–4.1 MB` RAM** and **`< 0.1% CPU`** in-game thanks to its On-Demand WebView2 Settings architecture and event-driven `SetWinEventHook` profile switcher.
+- **Multi-Vendor Hybrid Color Engine (`DWM 5×5` + `NVAPI` / `AMD ADLX` / `Intel IGCL`):** Works universally on Optimus Gaming Laptops via OS-level `Magnification.dll` 5×5 GPU matrices while also supporting direct hardware color backends on NVIDIA, AMD, and Intel GPUs.
+- **Closed-Loop Ecosystem & Pro Micro-Utilities:** Interactive web simulator with Before/After split slider, local custom image preview, `gamepp://apply/<GPP-Code>` deep links (Same-User SID Named Pipe IPC), Static Crosshair overlay, optional Pro ETW FPS telemetry, and opt-in Auto Hz / Power Plan switching.
 - **Unified High-Contrast UI (`Obsidian Pro Dark` & `Daylight Studio Light`):** WCAG AAA readability in both Dark and Light modes, seamlessly synchronized with native Windows 11 DWM titlebar theming.
 - **100% Anti-Cheat Safe:** Read-only window metadata (`PROCESS_QUERY_LIMITED_INFORMATION`) and kernel-thunk display statistics (`D3DKMTQueryStatistics` with `hProcess = NULL`). Zero memory reading, zero DirectX/Vulkan hooks, zero kernel drivers (`WinRing0`).
 
@@ -93,22 +94,46 @@ flowchart LR
 
 ## 🚀 Cài Đặt & Biên Dịch (Installation & Native Build)
 
-### Cách 1: Tải bản `Game++.exe` chạy ngay (Khuyên dùng)
-1. Tải trực tiếp **`Game++.exe`** (`1.56 MB`) mới nhất tại mục [**Releases**](../../releases/latest).
-2. Mở chạy ngay trên Windows 10/11 (x64). Khi đóng cửa sổ cài đặt (`X`), ứng dụng tự thu gọn xuống Khay hệ thống (System Tray) góc phải Taskbar và giải phóng hoàn toàn RAM giao diện.
+### Cách 1: Tải bản `Game++.exe` hoặc cài qua WinGet / Scoop (Khuyên dùng)
+1. Tải trực tiếp **`Game++.exe`** mới nhất kèm mã `SHA256SUMS.txt` tại mục [**Releases**](../../releases/latest).
+2. Hoặc cài nhanh bằng Package Manager (manifest nằm trong thư mục `packaging/`):
+```powershell
+# WinGet (sau khi manifest được duyệt vào winget-pkgs):
+winget install NgNam1204.GamePlusPlus
 
-### Cách 2: Tự biên dịch từ mã nguồn C++20 (`cpp/`)
-Yêu cầu trình biên dịch **MinGW-w64 GCC 13+ (x86_64 UCRT/POSIX)**:
+# Scoop (chạy trực tiếp từ manifest của repo):
+scoop install https://raw.githubusercontent.com/NgNam1204/GamePlusPlus/main/packaging/scoop/gameplusplus.json
+```
+
+### Cách 2: Tự biên dịch từ mã nguồn C++20 (`CMakeLists.txt` — MSVC / Clang-CL / MinGW-w64)
 ```powershell
 git clone https://github.com/NgNam1204/GamePlusPlus.git
 cd GamePlusPlus
 
-# Biên dịch thành 1 file dist\Game++.exe độc lập (~1.56 MB):
+# Biên dịch thành 1 file dist\Game++.exe độc lập + tự chạy kiểm thử:
 .\build_native.bat
 
-# Chạy kiểm thử tự động các mô-đun lõi C++20:
-.\dist\Game++.exe --self-test
+# Chạy kiểm thử bảo mật & lõi tự động:
+.\dist\Game++.exe --self-test --ci
 ```
+
+---
+
+## 📌 Lưu Ý Kỹ Thuật Minh Bạch & Cơ Chế Lưu Cấu Hình (Technical Notes)
+
+1. **Chế độ hiển thị HUD (`Borderless` & `DXGI Flip Model` vs `FSE`):**
+   - Thanh HUD GDI+ `UpdateLayeredWindow` hiển thị mượt trên chế độ **Borderless Windowed (Cửa sổ không viền)** và **DXGI Flip Model / Fullscreen Optimizations** (mặc định của *Valorant, CS2, Apex* trên Windows 10/11).
+   - Do thiết kế **tuyệt đối không hook DirectX/OpenGL/Vulkan** để đảm bảo an toàn 100% với Anti-Cheat, thanh HUD sẽ không vẽ đè lên các tựa game ép chạy ở chế độ *Fullscreen Exclusive (FSE)* truyền thống cũ (trong khi bộ lọc màu DWM/NVAPI vẫn hoạt động bình thường).
+2. **Độ chính xác bộ đếm FPS `D3DKMTQueryStatistics (VIDPNSOURCE)`:**
+   - Để không mở handle vào tiến trình trò chơi (`hProcess = NULL`), Game++ đo tốc độ lật khung hình ở cấp nguồn xuất màn hình (`VIDPNSOURCE`), tiêu thụ **`< 0.1% CPU`**.
+   - Các chỉ số `1% Low` và `Frametime` có thể dao động nhẹ nếu có trình duyệt/ứng dụng nền đang phát video trên cùng màn hình hoặc khi bật *VRR / G-Sync / FreeSync*.
+3. **Tự phục hồi màu sắc & Phát hiện xung đột môi trường:**
+   - Tự động khởi tạo lại `Magnification.dll` khi đổi độ phân giải/tần số quét (`WM_DISPLAYCHANGE`), máy thức dậy từ chế độ Sleep (`WM_POWERBROADCAST`) hoặc mở khóa màn hình `Win + L` (`WTS_SESSION_UNLOCK`).
+   - Tự động cảnh báo trên giao diện nếu phát hiện **Windows HDR** hoặc **Windows Night Light** đang bật gây chồng chéo màu sắc, đồng thời tự động lọc bỏ các cảm biến nhiệt độ CPU `PDH` ảo/đứng yên (như hằng số ACPI `27.8°C`).
+4. **Vị trí lưu cấu hình (`%APPDATA%` & `Portable Mode`):**
+   - **Mặc định:** Cấu hình cá nhân được lưu sạch sẽ tại `%APPDATA%\GamePlusPlus\config.json` (tệp mẫu tham khảo tại `config.example.json`).
+   - **Chế độ Portable (USB / Thư mục di động):** Chỉ cần tạo một tệp rỗng tên `portable.flag` (hoặc đặt sẵn `config.json`) ngay cạnh `Game++.exe`, ứng dụng sẽ tự động chuyển sang đọc/ghi trực tiếp tại thư mục chứa `.exe`.
+   - Mã nguồn nguyên mẫu Python bản cũ (`v3.0.0`) được lưu trữ riêng tại thư mục `legacy/python/`.
 
 ---
 

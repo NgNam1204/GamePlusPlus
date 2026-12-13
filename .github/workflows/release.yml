@@ -1,0 +1,102 @@
+name: Release — Signed Native Build & SLSA Attestation
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag to publish (e.g. v4.0.0)'
+        required: false
+        default: 'v4.0.0'
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release-build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC x64 Developer Environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Configure & Build Release (Hardened MSVC x64 + Dynamic UCRT)
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release
+
+      - name: Run Automated Security Self-Test (--self-test --ci)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "build/out/Game++.exe" -ArgumentList "--self-test --ci" -PassThru -Wait
+          Write-Host "Self-test exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+
+      - name: Verify PE Hardening Flags (ASLR / DEP / HighEntropyVA / CFG)
+        shell: pwsh
+        run: |
+          $bytes = [System.IO.File]::ReadAllBytes("build/out/Game++.exe")
+          $peOff = [BitConverter]::ToInt32($bytes, 0x3C)
+          $dllChar = [BitConverter]::ToUInt16($bytes, $peOff + 24 + 70)
+          Write-Host ("Size: {0:N1} KB | DllCharacteristics: 0x{1:X4}" -f ($bytes.Length / 1024.0), $dllChar)
+          if (($dllChar -band 0x4160) -ne 0x4160) {
+            Write-Error "Missing required PE security flags (0x4160)"
+            exit 1
+          }
+
+      - name: Prepare Release Artifacts, SHA256SUMS.txt & Optional Ed25519 Signature
+        shell: pwsh
+        env:
+          GPP_ED25519_PRIVATE_KEY: ${{ secrets.GPP_ED25519_PRIVATE_KEY }}
+        run: |
+          New-Item -ItemType Directory -Path release_assets -Force | Out-Null
+          Copy-Item "build/out/Game++.exe" "release_assets/Game++.exe" -Force
+          $szKb = [math]::Round((Get-Item "release_assets/Game++.exe").Length / 1KB, 1)
+          $hash = (Get-FileHash "release_assets/Game++.exe" -Algorithm SHA256).Hash.ToLower()
+          "$hash  Game++.exe" | Out-File -FilePath "release_assets/SHA256SUMS.txt" -Encoding ascii -NoNewline
+          "EXE_SHA256=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "EXE_SIZE_KB=$szKb" | Out-File -FilePath $env:GITHUB_ENV -Append
+          if ($env:GPP_ED25519_PRIVATE_KEY) {
+            python -m pip install --quiet cryptography
+            python scripts/ed25519_sign.py sign release_assets/Game++.exe release_assets/Game++.exe.sig
+            Write-Host "Signed Game++.exe with Ed25519."
+          } else {
+            Write-Host "GPP_ED25519_PRIVATE_KEY not configured — skipping .sig generation (Fail-Closed updater active)."
+          }
+
+      - name: Generate SLSA Build Provenance Attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: 'release_assets/Game++.exe'
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag_name || 'v4.0.0' }}
+          name: "⚡ Game++ ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag_name || 'v4.0.0' }} — Hardened Native C++20 Pro Gaming Suite (By NgNamm)"
+          fail_on_unmatched_files: false
+          files: |
+            release_assets/Game++.exe
+            release_assets/SHA256SUMS.txt
+            release_assets/Game++.exe.sig
+          body: |
+            ## ⚡ Game++ ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag_name || 'v4.0.0' }} — Hardened Native C++20 Release (*By NgNamm*)
+
+            ### 🚀 Highlights
+            - **Ultra-Lean Native C++20 (`${{ env.EXE_SIZE_KB }} KB` MSVC x64 Dynamic UCRT):** ~1.8–4.1 MB in-game RAM (On-Demand WebView2), `< 0.1%` CPU (`SetWinEventHook` event-driven auto-profile), MSZIP RCDATA compressed UI, zero UPX.
+            - **Multi-Vendor Hybrid Color Engine:** Universal Windows DWM 5×5 GPU Matrix + Hardware Vibrance backends for **NVIDIA NVAPI**, **AMD ADLX**, and **Intel IGCL**, with 4-layer color restore + `Ctrl+Alt+Shift+R` panic reset.
+            - **Click-Through Esports HUD & Static Crosshair:** GDI+ `UpdateLayeredWindow` 6-corner HUD + 64×64 Static Crosshair (`0% CPU`), WDDM Kernel FPS + opt-in **Pro ETW (`DxgKrnl`)** per-process FPS, AVX2 `< 1 ms` 1080p capture, opt-in Auto Hz / Power Plan switcher, and `gamepp://apply/<GPP-Code>` Deep Links (Same-User SID Named Pipe IPC).
+
+            ### 🔐 Xác minh tính toàn vẹn / Integrity & Verification
+            - **SHA-256 (`Game++.exe`):** `${{ env.EXE_SHA256 }}`
+            - **VirusTotal Scan:** https://www.virustotal.com/gui/file/${{ env.EXE_SHA256 }}
+            - **Build Provenance:** Đính kèm chứng thực **GitHub Artifact Attestation (SLSA)** — biên dịch trực tiếp từ mã nguồn công khai trên runner `windows-latest`.
+            - **Binary Hardening:** `/GS`, `/guard:cf`, `/NXCOMPAT`, `/DYNAMICBASE`, `/HIGHENTROPYVA`, chống DLL Hijacking (`LOAD_LIBRARY_SEARCH_SYSTEM32`), Fail-Closed Ed25519 Auto-Updater.

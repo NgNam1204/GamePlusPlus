@@ -1,0 +1,34 @@
+# Created for WinGet Community Repository (winget-pkgs)
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: NgNam1204.GamePlusPlus
+PackageVersion: 4.0.0
+PackageLocale: en-US
+Publisher: NgNamm
+PublisherUrl: https://github.com/NgNam1204
+PublisherSupportUrl: https://github.com/NgNam1204/GamePlusPlus/issues
+Author: NgNamm
+PackageName: Game++
+PackageUrl: https://ngnam1204.github.io/GamePlusPlus/
+License: MIT
+LicenseUrl: https://github.com/NgNam1204/GamePlusPlus/blob/main/LICENSE
+Copyright: Copyright (c) 2026 NgNamm
+ShortDescription: Anti-cheat safe C++20 Digital Vibrance (DWM 5x5 / NVAPI / ADLX / IGCL), Click-Through HUD & WDDM FPS suite for Windows.
+Description: >-
+  Game++ v4.0 is an ultra-lightweight native C++20 gaming display and telemetry suite for Windows 10/11.
+  It delivers 0% FPS-drop Digital Vibrance via Hybrid Windows DWM 5x5 GPU Matrix plus hardware NVAPI/AMD ADLX/Intel IGCL backends,
+  a click-through GDI+ HUD & Static Crosshair overlay, WDDM/ETW FPS counters, AVX2 <1ms true-filter screenshots, and gamepp:// deep links.
+  100% anti-cheat safe (no DLL injection, no DirectX/Vulkan hooks, no kernel drivers).
+Tags:
+  - gaming
+  - vibrance
+  - hud
+  - fps
+  - esports
+  - valorant
+  - cs2
+  - dwm
+  - crosshair
+ReleaseNotesUrl: https://github.com/NgNam1204/GamePlusPlus/releases/tag/v4.0.0
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

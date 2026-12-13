@@ -1,0 +1,33 @@
+{
+    "version": "4.0.0",
+    "description": "Anti-cheat safe native C++20 Digital Vibrance (DWM 5x5 / NVAPI / ADLX / IGCL), Click-Through HUD, Static Crosshair & WDDM/ETW FPS suite.",
+    "homepage": "https://ngnam1204.github.io/GamePlusPlus/",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/NgNam1204/GamePlusPlus/releases/download/v4.0.0/Game++.exe",
+            "hash": "REPLACE_WITH_RELEASE_SHA256_FROM_SHA256SUMS_TXT"
+        }
+    },
+    "bin": "Game++.exe",
+    "shortcuts": [
+        [
+            "Game++.exe",
+            "Game++"
+        ]
+    ],
+    "persist": "portable.flag",
+    "checkver": {
+        "github": "https://github.com/NgNam1204/GamePlusPlus"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/NgNam1204/GamePlusPlus/releases/download/v$version/Game++.exe"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS.txt"
+        }
+    }
+}

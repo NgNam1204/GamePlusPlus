@@ -1,0 +1,75 @@
+{
+  "app_name": "Game++",
+  "version": "4.0.0",
+  "author": "NgNamm",
+  "language": "vi",
+  "theme": "dark",
+  "color_backend": "dwm",
+  "saturation": 1.65,
+  "contrast": 1.05,
+  "brightness": 0.02,
+  "whitelist": [
+    "VALORANT-Win64-Shipping.exe",
+    "cs2.exe",
+    "TslGame.exe",
+    "r5apex.exe",
+    "League of Legends.exe"
+  ],
+  "profiles": {
+    "VALORANT-Win64-Shipping.exe": {
+      "use_custom": false,
+      "saturation": 1.75,
+      "contrast": 1.08,
+      "brightness": 0.02
+    }
+  },
+  "night_warmth_enabled": false,
+  "night_warmth": 0.35,
+  "hud_mode": "always",
+  "hud_position": "top_center",
+  "hud_opacity": 0.92,
+  "hud_items": {
+    "brand": true,
+    "fps": true,
+    "fps_low": false,
+    "frametime": false,
+    "cpu_temp": true,
+    "cpu_load": true,
+    "gpu_temp": true,
+    "gpu_load": true,
+    "ram": false
+  },
+  "crosshair": {
+    "enabled": false,
+    "only_in_game": true,
+    "style": "cross",
+    "color_hex": "#00F5A0",
+    "size": 8,
+    "thickness": 2,
+    "gap": 3,
+    "center_dot": true,
+    "outline": true
+  },
+  "screenshot_watermark": true,
+  "screenshot_clipboard": true,
+  "thermal_alert_enabled": true,
+  "gpu_temp_limit_c": 85.0,
+  "cpu_temp_limit_c": 92.0,
+  "hotkeys_enabled": true,
+  "hotkeys": {
+    "toggle_filter": "Alt+F9",
+    "toggle_hud": "Alt+F10",
+    "screenshot": "Alt+F12",
+    "sat_up": "Ctrl+Alt+Up",
+    "sat_down": "Ctrl+Alt+Down"
+  },
+  "auto_check_updates": true,
+  "github_repo": "NgNam1204/GamePlusPlus",
+  "start_with_windows": false,
+  "poll_interval_ms": 400,
+  "pro_etw_telemetry": false,
+  "auto_boost_hz": false,
+  "target_game_hz": 0,
+  "auto_power_plan": false,
+  "deep_link_enabled": true
+}

@@ -1,20 +1,20 @@
 #pragma once
-// settings_webview.hpp — Trình quản lý cửa sổ Cài đặt On-Demand cho Game++ v4.0 (By NgNamm)
-// - Chỉ khởi tạo WebView2 khi người dùng mở bảng điều khiển.
-// - Đồng bộ thanh tiêu đề gốc Windows 11 (DWM Immersive Dark/Light + Caption Color) khớp 100% với giao diện bên trong.
-// - Khi đóng cửa sổ (X): hủy hoàn toàn WebView2 Controller & giải phóng Working Set RAM về mức ~5 MB chạy ngầm!
+// settings_webview.hpp — Trình quản lý cửa sổ Cài đặt On-Demand (P2 Lean Edition)
+// - Sử dụng LeanWebViewWindow (ComPtr) + JsonBuilder (0 <sstream>/<iomanip>) + UI giải nén từ RCDATA (cabinet.dll).
+// - Hủy hoàn toàn WebView2 Controller & trim Working Set RAM ngay khi đóng về System Tray.
 
 #include "common.hpp"
+#include "security_core.hpp"
 #include "color_engine.hpp"
 #include "telemetry_engine.hpp"
 #include "hud_window.hpp"
 #include "features_io.hpp"
 #include "ui_html.hpp"
+#include "webview2_host.hpp"
 
 #include <commdlg.h>
 #include <dwmapi.h>
 #include <psapi.h>
-#include "webview.h"
 
 namespace gpp {
 
@@ -26,38 +26,50 @@ inline std::string filter_mode_to_str(FilterMode m) {
     return "auto";
 }
 
-inline FilterMode str_to_filter_mode(const std::string& s) {
+inline FilterMode str_to_filter_mode(std::string_view s) {
     if (s == "force_on") return FilterMode::ForceOn;
     if (s == "force_off") return FilterMode::ForceOff;
     return FilterMode::Auto;
 }
 
-inline double current_process_ram_mb() {
+inline bool is_allowed_ipc_action(std::string_view act) noexcept {
+    static constexpr std::string_view kAllowed[] = {
+        "set_theme", "set_language", "set_filter_mode", "update_color",
+        "copy_text", "apply_gpp_code", "sync_presets", "refresh_running_apps",
+        "normalize_and_add_exe", "browse_exe", "save_whitelist", "save_hud",
+        "save_crosshair", "save_hotkeys", "take_screenshot", "open_screenshots_dir",
+        "save_system", "save_pro_features", "set_mouse_raw", "trim_ram",
+        "check_update", "install_update", "open_url"
+    };
+    for (std::string_view a : kAllowed) {
+        if (act == a) return true;
+    }
+    return false;
+}
+
+inline float current_process_ram_mb() {
     PROCESS_MEMORY_COUNTERS pmc{};
     pmc.cb = sizeof(pmc);
     if (GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc))) {
-        return (double)pmc.WorkingSetSize / (1024.0 * 1024.0);
+        return static_cast<float>(static_cast<double>(pmc.WorkingSetSize) / (1024.0 * 1024.0));
     }
-    return 0.0;
+    return 0.0f;
 }
 
 inline void sync_win11_window_chrome(HWND hwnd, bool is_dark) {
     if (!hwnd) return;
     BOOL dark_flag = is_dark ? TRUE : FALSE;
-    DwmSetWindowAttribute(hwnd, 20 /*DWMWA_USE_IMMERSIVE_DARK_MODE*/, &dark_flag, sizeof(dark_flag));
-
-    // Bo góc chuẩn Windows 11 (DWMWCP_ROUND = 2)
+    DwmSetWindowAttribute(hwnd, 20, &dark_flag, sizeof(dark_flag));
     DWORD corner = 2;
-    DwmSetWindowAttribute(hwnd, 33 /*DWMWA_WINDOW_CORNER_PREFERENCE*/, &corner, sizeof(corner));
-
-    // Đồng bộ màu thanh tiêu đề tiệp 100% với nền Sidebar (#0F1624 ở Dark, #FFFFFF ở Light)
+    DwmSetWindowAttribute(hwnd, 33, &corner, sizeof(corner));
     COLORREF cap_col = is_dark ? RGB(15, 22, 36) : RGB(255, 255, 255);
     COLORREF txt_col = is_dark ? RGB(248, 250, 252) : RGB(15, 23, 42);
-    DwmSetWindowAttribute(hwnd, 35 /*DWMWA_CAPTION_COLOR*/, &cap_col, sizeof(cap_col));
-    DwmSetWindowAttribute(hwnd, 36 /*DWMWA_TEXT_COLOR*/, &txt_col, sizeof(txt_col));
+    DwmSetWindowAttribute(hwnd, 35, &cap_col, sizeof(cap_col));
+    DwmSetWindowAttribute(hwnd, 36, &txt_col, sizeof(txt_col));
 }
 
-inline bool copy_utf8_to_clipboard(const std::string& text) {
+inline bool copy_utf8_to_clipboard(std::string_view text) {
+    if (text.size() > 4096) text = text.substr(0, 4096);
     std::wstring w = utf8_to_wide(text);
     size_t bytes = (w.size() + 1) * sizeof(wchar_t);
     HGLOBAL hMem = GlobalAlloc(GMEM_MOVEABLE, bytes);
@@ -95,14 +107,12 @@ struct AppRuntimeBridge {
 class OnDemandSettingsWindow {
 public:
     explicit OnDemandSettingsWindow(AppRuntimeBridge bridge) : br_(std::move(bridge)) {
-        presets_ = load_local_or_builtin_presets();
+        presets_ = load_local_or_builtin_presets(br_.cfg_mgr ? br_.cfg_mgr->storage_dir() : get_appdata_gpp_dir());
     }
 
-    ~OnDemandSettingsWindow() {
-        close_and_wait();
-    }
+    ~OnDemandSettingsWindow() { close_and_wait(); }
 
-    bool is_open() const { return is_open_.load(); }
+    bool is_open() const noexcept { return is_open_.load(); }
 
     void open_or_focus() {
         HWND existing = hwnd_.load();
@@ -118,127 +128,136 @@ public:
         if (worker_.joinable()) worker_.join();
 
         is_open_.store(true);
+        if (br_.telemetry) br_.telemetry->set_ui_active(true);
         worker_ = std::thread([this]() { run_ui_session(); });
     }
 
     void close_and_wait() {
         HWND h = hwnd_.load();
-        if (h && IsWindow(h)) {
-            PostMessageW(h, WM_CLOSE, 0, 0);
-        }
+        if (h && IsWindow(h)) PostMessageW(h, WM_CLOSE, 0, 0);
         std::lock_guard<std::mutex> lk(thread_mu_);
         if (worker_.joinable()) worker_.join();
     }
 
 private:
     static std::string serialize_telemetry(const TelemetrySnapshot& t) {
-        char buf[640];
-        std::snprintf(
-            buf, sizeof(buf),
-            "{\"fps\":%d,\"fps_1p_low\":%d,\"frametime_ms\":%.2f,"
-            "\"cpu_load\":%.1f,\"cpu_temp\":%.1f,"
-            "\"gpu_name\":\"%s\",\"gpu_load\":%.1f,\"gpu_temp\":%.1f,"
-            "\"vram_used_mb\":%d,\"vram_total_mb\":%d,\"gpu_power_w\":%.1f,"
-            "\"ram_used_gb\":%.2f,\"ram_total_gb\":%.2f,\"ram_percent\":%.0f,"
-            "\"refresh_rate_hz\":%d,\"foreground_exe\":\"%s\",\"in_whitelisted_game\":%s}",
-            t.fps, t.fps_1p_low, t.frametime_ms,
-            t.cpu_load, t.cpu_temp,
-            json_escape(t.gpu_name).c_str(), t.gpu_load, t.gpu_temp,
-            t.vram_used_mb, t.vram_total_mb, t.gpu_power_w,
-            t.ram_used_gb, t.ram_total_gb, t.ram_percent,
-            t.refresh_rate_hz, json_escape(t.foreground_exe).c_str(),
-            t.in_whitelisted_game ? "true" : "false"
-        );
-        return buf;
+        JsonBuilder jb(384);
+        jb.ch('{');
+        jb.kv_int("fps", t.fps);
+        jb.kv_int("fps_1p_low", t.fps_1p_low);
+        jb.kv_float("frametime_ms", t.frametime_ms, 2);
+        jb.kv_float("cpu_load", t.cpu_load, 1);
+        jb.kv_float("cpu_temp", t.cpu_temp, 1);
+        jb.kv_str("gpu_name", t.gpu_name);
+        jb.kv_float("gpu_load", t.gpu_load, 1);
+        jb.kv_float("gpu_temp", t.gpu_temp, 1);
+        jb.kv_int("vram_used_mb", t.vram_used_mb);
+        jb.kv_int("vram_total_mb", t.vram_total_mb);
+        jb.kv_float("gpu_power_w", t.gpu_power_w, 1);
+        jb.kv_float("ram_used_gb", t.ram_used_gb, 2);
+        jb.kv_float("ram_total_gb", t.ram_total_gb, 2);
+        jb.kv_float("ram_percent", t.ram_percent, 0);
+        jb.kv_int("refresh_rate_hz", t.refresh_rate_hz);
+        jb.kv_str("foreground_exe", t.foreground_exe);
+        jb.kv_bool("in_whitelisted_game", t.in_whitelisted_game);
+        jb.kv_bool("hdr_active", t.hdr_active);
+        jb.kv_bool("night_light_active", t.night_light_active);
+        jb.kv_bool("etw_active", t.etw_active);
+        jb.kv_str("etw_status", t.etw_status, false);
+        jb.ch('}');
+        return jb.take();
     }
 
     static std::string serialize_history(const std::vector<HistoryPoint>& hist) {
-        std::ostringstream o;
-        o << "[";
+        JsonBuilder jb(hist.size() * 48 + 16);
+        jb.ch('[');
         for (size_t i = 0; i < hist.size(); ++i) {
-            if (i > 0) o << ",";
-            char b[128];
-            std::snprintf(b, sizeof(b), "{\"fps\":%d,\"cpu_load\":%.1f,\"gpu_temp\":%.1f}",
-                          hist[i].fps, hist[i].cpu_load, hist[i].gpu_temp);
-            o << b;
+            jb.comma_if(i > 0);
+            jb.ch('{');
+            jb.kv_int("fps", hist[i].fps);
+            jb.kv_float("cpu_load", hist[i].cpu_load, 1);
+            jb.kv_float("gpu_temp", hist[i].gpu_temp, 1, false);
+            jb.ch('}');
         }
-        o << "]";
-        return o.str();
+        jb.ch(']');
+        return jb.take();
     }
 
     static std::string serialize_session(const SessionSummary& s) {
         if (!s.has_data) return "{\"has_data\":false}";
-        char b[384];
-        std::snprintf(
-            b, sizeof(b),
-            "{\"has_data\":true,\"game_exe\":\"%s\",\"duration_sec\":%d,"
-            "\"avg_fps\":%d,\"max_fps\":%d,\"low_1p_fps\":%d,"
-            "\"max_gpu_temp\":%.1f,\"max_cpu_temp\":%.1f,\"ended_at\":\"%s\"}",
-            json_escape(s.game_exe).c_str(), s.duration_sec,
-            s.avg_fps, s.max_fps, s.low_1p_fps,
-            s.max_gpu_temp, s.max_cpu_temp, json_escape(s.ended_at).c_str()
-        );
-        return b;
+        JsonBuilder jb(256);
+        jb.ch('{');
+        jb.kv_bool("has_data", true);
+        jb.kv_str("game_exe", s.game_exe);
+        jb.kv_int("duration_sec", s.duration_sec);
+        jb.kv_int("avg_fps", s.avg_fps);
+        jb.kv_int("max_fps", s.max_fps);
+        jb.kv_int("low_1p_fps", s.low_1p_fps);
+        jb.kv_float("max_gpu_temp", s.max_gpu_temp, 1);
+        jb.kv_float("max_cpu_temp", s.max_cpu_temp, 1);
+        jb.kv_str("ended_at", s.ended_at, false);
+        jb.ch('}');
+        return jb.take();
     }
 
     static std::string serialize_presets(const std::vector<CommunityPreset>& list) {
-        std::ostringstream o;
-        o << "[";
+        JsonBuilder jb(list.size() * 180 + 16);
+        jb.ch('[');
         for (size_t i = 0; i < list.size(); ++i) {
-            if (i > 0) o << ",";
+            jb.comma_if(i > 0);
             const auto& p = list[i];
-            char b[512];
-            std::snprintf(
-                b, sizeof(b),
-                "{\"id\":\"%s\",\"name_vi\":\"%s\",\"name_en\":\"%s\",\"tag\":\"%s\","
-                "\"saturation\":%.2f,\"contrast\":%.2f,\"brightness\":%.2f,\"warmth\":%.2f}",
-                json_escape(p.id).c_str(), json_escape(p.name_vi).c_str(),
-                json_escape(p.name_en).c_str(), json_escape(p.tag).c_str(),
-                p.saturation, p.contrast, p.brightness, p.warmth
-            );
-            o << b;
+            jb.ch('{');
+            jb.kv_str("id", p.id);
+            jb.kv_str("name_vi", p.name_vi);
+            jb.kv_str("name_en", p.name_en);
+            jb.kv_str("tag", p.tag);
+            jb.kv_float("saturation", p.saturation);
+            jb.kv_float("contrast", p.contrast);
+            jb.kv_float("brightness", p.brightness);
+            jb.kv_float("warmth", p.warmth, 2, false);
+            jb.ch('}');
         }
-        o << "]";
-        return o.str();
+        jb.ch(']');
+        return jb.take();
     }
 
     static std::string serialize_hk_statuses(const std::map<std::string, std::string>& st) {
-        std::ostringstream o;
-        o << "{";
+        JsonBuilder jb(160);
+        jb.ch('{');
         size_t i = 0;
         for (const auto& kv : st) {
-            if (i++ > 0) o << ",";
-            o << "\"" << json_escape(kv.first) << "\":\"" << json_escape(kv.second) << "\"";
+            jb.comma_if(i++ > 0);
+            jb.kv_str(kv.first, kv.second, false);
         }
-        o << "}";
-        return o.str();
+        jb.ch('}');
+        return jb.take();
     }
 
     static std::string serialize_running_apps(const std::vector<RunningAppEntry>& apps) {
-        std::ostringstream o;
-        o << "[";
+        JsonBuilder jb(apps.size() * 80 + 16);
+        jb.ch('[');
         for (size_t i = 0; i < apps.size(); ++i) {
-            if (i > 0) o << ",";
-            o << "{\"exe\":\"" << json_escape(apps[i].exe)
-              << "\",\"title\":\"" << json_escape(apps[i].title) << "\"}";
+            jb.comma_if(i > 0);
+            jb.ch('{');
+            jb.kv_str("exe", apps[i].exe);
+            jb.kv_str("title", apps[i].title, false);
+            jb.ch('}');
         }
-        o << "]";
-        return o.str();
+        jb.ch(']');
+        return jb.take();
     }
 
     std::string build_engine_badge_label(const AppConfig& cfg) const {
-        if (cfg.color_backend == "nvapi" && br_.color->nvapi_supported()) {
-            return "NVAPI Hardware";
-        }
-        return "DWM 5×5 GPU";
+        return br_.color->active_backend_label(cfg.color_backend);
     }
 
     void run_ui_session() {
         {
-            webview::webview w(false, nullptr);
-            HWND hwnd = static_cast<HWND>(w.window());
+            wv2::LeanWebViewWindow w(false);
+            HWND hwnd = w.hwnd();
             if (!hwnd) {
                 is_open_.store(false);
+                if (br_.telemetry) br_.telemetry->set_ui_active(false);
                 int ans = MessageBoxW(
                     nullptr,
                     L"Máy tính chưa cài đặt Microsoft Edge WebView2 Runtime.\n"
@@ -258,67 +277,72 @@ private:
             sync_win11_window_chrome(hwnd, init_cfg.theme != "light");
 
             w.set_title("Game++ v4.0 — Pro Gaming Display & HUD Suite (By NgNamm)");
-            w.set_size(860, 580, WEBVIEW_HINT_MIN);
-            w.set_size(1060, 700, WEBVIEW_HINT_NONE);
+            w.set_min_and_initial_size(860, 580, 1060, 700);
 
-            // Căn giữa cửa sổ trên màn hình chính
-            RECT rc{};
-            GetWindowRect(hwnd, &rc);
-            int ww = rc.right - rc.left;
-            int wh = rc.bottom - rc.top;
-            int sx = (GetSystemMetrics(SM_CXSCREEN) - ww) / 2;
-            int sy = std::max(24, (GetSystemMetrics(SM_CYSCREEN) - wh) / 2);
-            SetWindowPos(hwnd, nullptr, sx, sy, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
-
-            // 1. Gói dữ liệu khởi tạo toàn diện
-            w.bind("gppGetInitialPayload", [this](const std::string& /*req*/) -> std::string {
+            w.bind("gppGetInitialPayload", [this](const std::string&) -> std::string {
                 AppConfig cfg = br_.cfg_mgr->snapshot();
-                std::ostringstream o;
-                o << "{"
-                  << "\"config\":" << br_.cfg_mgr->to_json_string() << ","
-                  << "\"telemetry\":" << serialize_telemetry(br_.telemetry->snapshot()) << ","
-                  << "\"history\":" << serialize_history(br_.telemetry->history()) << ","
-                  << "\"session\":" << serialize_session(br_.telemetry->last_session()) << ","
-                  << "\"presets\":" << serialize_presets(presets_) << ","
-                  << "\"running_apps\":" << serialize_running_apps(list_running_window_apps()) << ","
-                  << "\"hotkey_status\":" << serialize_hk_statuses(br_.hotkeys->statuses()) << ","
-                  << "\"nvapi_supported\":" << (br_.color->nvapi_supported() ? "true" : "false") << ","
-                  << "\"nvapi_dll\":" << (br_.color->nvapi_dll_present() ? "true" : "false") << ","
-                  << "\"startup_enabled\":" << (get_startup_registry_enabled() ? "true" : "false") << ","
-                  << "\"raw_mouse\":" << (is_mouse_raw_precision_1to1() ? "true" : "false") << ","
-                  << "\"filter_mode\":\"" << filter_mode_to_str(br_.get_filter_mode()) << "\","
-                  << "\"filter_active\":" << (br_.color->is_filter_applied() ? "true" : "false") << ","
-                  << "\"engine_label\":\"" << json_escape(build_engine_badge_label(cfg)) << "\","
-                  << "\"ram_mb\":" << std::fixed << std::setprecision(1) << current_process_ram_mb()
-                  << "}";
-                return o.str();
+                JsonBuilder jb(4096);
+                jb.ch('{');
+                jb.kv_raw("config", br_.cfg_mgr->to_json_string());
+                jb.kv_raw("telemetry", serialize_telemetry(br_.telemetry->snapshot()));
+                jb.kv_raw("history", serialize_history(br_.telemetry->history()));
+                jb.kv_raw("session", serialize_session(br_.telemetry->last_session()));
+                jb.kv_raw("presets", serialize_presets(presets_));
+                jb.kv_raw("running_apps", serialize_running_apps(list_running_window_apps()));
+                jb.kv_raw("hotkey_status", serialize_hk_statuses(br_.hotkeys->statuses()));
+                jb.kv_bool("nvapi_supported", br_.color->nvapi_supported());
+                jb.kv_bool("nvapi_dll", br_.color->nvapi_dll_present());
+                jb.kv_bool("adlx_supported", br_.color->adlx_supported());
+                jb.kv_bool("adlx_dll", br_.color->adlx_dll_present());
+                jb.kv_bool("igcl_supported", br_.color->igcl_supported());
+                jb.kv_bool("igcl_dll", br_.color->igcl_dll_present());
+                jb.kv_bool("deeplink_registered", is_gamepp_uri_scheme_registered());
+                {
+                    auto hz_list = enumerate_supported_refresh_rates();
+                    jb.key("available_hz");
+                    jb.ch('[');
+                    for (size_t i = 0; i < hz_list.size(); ++i) {
+                        jb.comma_if(i > 0);
+                        jb.raw(fmt_int(hz_list[i]));
+                    }
+                    jb.raw("],");
+                }
+                jb.kv_bool("startup_enabled", get_startup_registry_enabled());
+                jb.kv_bool("raw_mouse", is_mouse_raw_precision_1to1());
+                jb.kv_str("filter_mode", filter_mode_to_str(br_.get_filter_mode()));
+                jb.kv_bool("filter_active", br_.color->is_filter_applied());
+                jb.kv_str("engine_label", build_engine_badge_label(cfg));
+                jb.kv_bool("is_portable", br_.cfg_mgr->is_portable());
+                jb.kv_str("config_path", wide_to_utf8(br_.cfg_mgr->config_path()));
+                jb.kv_float("ram_mb", current_process_ram_mb(), 1, false);
+                jb.ch('}');
+                return jb.take();
             });
 
-            // 2. Gói dữ liệu thời gian thực mỗi giây
-            w.bind("gppPollLive", [this](const std::string& /*req*/) -> std::string {
+            w.bind("gppPollLive", [this](const std::string&) -> std::string {
                 AppConfig cfg = br_.cfg_mgr->snapshot();
-                std::ostringstream o;
-                o << "{"
-                  << "\"telemetry\":" << serialize_telemetry(br_.telemetry->snapshot()) << ","
-                  << "\"history\":" << serialize_history(br_.telemetry->history()) << ","
-                  << "\"session\":" << serialize_session(br_.telemetry->last_session()) << ","
-                  << "\"filter_mode\":\"" << filter_mode_to_str(br_.get_filter_mode()) << "\","
-                  << "\"filter_active\":" << (br_.color->is_filter_applied() ? "true" : "false") << ","
-                  << "\"engine_label\":\"" << json_escape(build_engine_badge_label(cfg)) << "\","
-                  << "\"live_sat\":" << std::fixed << std::setprecision(2) << cfg.saturation << ","
-                  << "\"ram_mb\":" << std::fixed << std::setprecision(1) << current_process_ram_mb()
-                  << "}";
-                return o.str();
+                JsonBuilder jb(2048);
+                jb.ch('{');
+                jb.kv_raw("telemetry", serialize_telemetry(br_.telemetry->snapshot()));
+                jb.kv_raw("history", serialize_history(br_.telemetry->history()));
+                jb.kv_raw("session", serialize_session(br_.telemetry->last_session()));
+                jb.kv_str("filter_mode", filter_mode_to_str(br_.get_filter_mode()));
+                jb.kv_bool("filter_active", br_.color->is_filter_applied());
+                jb.kv_str("engine_label", build_engine_badge_label(cfg));
+                jb.kv_float("live_sat", cfg.saturation, 2);
+                jb.kv_float("ram_mb", current_process_ram_mb(), 1, false);
+                jb.ch('}');
+                return jb.take();
             });
 
-            // 3. Điểm điều phối mọi thao tác người dùng
             w.bind("gppInvoke", [this, hwnd](const std::string& req) -> std::string {
+                if (req.size() > 65536) return "{\"ok\":false,\"err\":\"payload_too_large\"}";
                 JsonVal arr;
-                JsonParser jp(req);
-                if (!jp.parse(arr) || !arr.is_arr() || arr.arr.empty() || !arr.arr[0].is_str()) {
+                if (!JsonParser(req).parse(arr) || !arr.is_arr() || arr.arr.empty() || !arr.arr[0].is_str()) {
                     return "{\"ok\":false}";
                 }
-                std::string act = arr.arr[0].str;
+                const std::string& act = arr.arr[0].str;
+                if (!is_allowed_ipc_action(act)) return "{\"ok\":false,\"err\":\"action_not_allowed\"}";
                 JsonVal p = (arr.arr.size() > 1 && arr.arr[1].is_obj()) ? arr.arr[1] : JsonVal{};
 
                 if (act == "set_theme") {
@@ -339,13 +363,17 @@ private:
                 if (act == "update_color") {
                     bool do_save = p.get_bool("save", false);
                     br_.cfg_mgr->update([&](AppConfig& c) {
-                        c.saturation = clampf((float)p.get_num("saturation", c.saturation), 1.0f, 2.2f);
-                        c.contrast   = clampf((float)p.get_num("contrast", c.contrast), 0.8f, 1.5f);
-                        c.brightness = clampf((float)p.get_num("brightness", c.brightness), -0.2f, 0.2f);
+                        c.saturation = clampf(static_cast<float>(p.get_num("saturation", c.saturation)), 1.0f, 2.2f);
+                        c.contrast   = clampf(static_cast<float>(p.get_num("contrast", c.contrast)), 0.8f, 1.5f);
+                        c.brightness = clampf(static_cast<float>(p.get_num("brightness", c.brightness)), -0.2f, 0.2f);
                         c.night_warmth_enabled = p.get_bool("night_warmth_enabled", c.night_warmth_enabled);
-                        c.night_warmth = clampf((float)p.get_num("night_warmth", c.night_warmth), 0.0f, 1.0f);
+                        c.night_warmth = clampf(static_cast<float>(p.get_num("night_warmth", c.night_warmth)), 0.0f, 1.0f);
                         std::string cb = p.get_str("color_backend", c.color_backend);
-                        c.color_backend = (cb == "nvapi" && br_.color->nvapi_supported()) ? "nvapi" : "dwm";
+                        if (cb == "nvapi" || cb == "adlx" || cb == "igcl" || cb == "auto_hw" || cb == "dwm") {
+                            c.color_backend = cb;
+                        } else {
+                            c.color_backend = "dwm";
+                        }
                     }, do_save);
                     br_.recompute_color();
                     return "{\"ok\":true}";
@@ -357,18 +385,20 @@ private:
                 if (act == "apply_gpp_code") {
                     DecodedGppCode dec = decode_gpp_code(p.get_str("code", ""));
                     if (!dec.valid) return "{\"ok\":false}";
-                    char b[256];
-                    std::snprintf(
-                        b, sizeof(b),
-                        "{\"ok\":true,\"saturation\":%.2f,\"contrast\":%.2f,\"brightness\":%.2f,\"warmth\":%.2f,\"canonical\":\"%s\"}",
-                        dec.saturation, dec.contrast, dec.brightness, dec.warmth, json_escape(dec.canonical).c_str()
-                    );
-                    return b;
+                    JsonBuilder jb(160);
+                    jb.ch('{');
+                    jb.kv_bool("ok", true);
+                    jb.kv_float("saturation", dec.saturation);
+                    jb.kv_float("contrast", dec.contrast);
+                    jb.kv_float("brightness", dec.brightness);
+                    jb.kv_float("warmth", dec.warmth);
+                    jb.kv_str("canonical", dec.canonical, false);
+                    jb.ch('}');
+                    return jb.take();
                 }
                 if (act == "sync_presets") {
-                    AppConfig cfg = br_.cfg_mgr->snapshot();
                     std::vector<CommunityPreset> fresh;
-                    if (sync_cloud_presets(cfg.github_repo, fresh)) {
+                    if (sync_cloud_presets(fresh, br_.cfg_mgr->storage_dir())) {
                         presets_ = std::move(fresh);
                         return "{\"ok\":true,\"presets\":" + serialize_presets(presets_) + "}";
                     }
@@ -385,33 +415,36 @@ private:
                         for (const auto& x : c.whitelist) {
                             if (to_lower_ascii(x) == to_lower_ascii(norm)) { exists = true; norm = x; break; }
                         }
-                        if (!exists) c.whitelist.push_back(norm);
+                        if (!exists && c.whitelist.size() < 128) c.whitelist.push_back(norm);
                         if (c.profiles.find(norm) == c.profiles.end()) {
                             c.profiles[norm] = GameProfile{false, c.saturation, c.contrast, c.brightness};
                         }
                     }, true);
                     br_.recompute_color();
-                    JsonVal parsed_cfg;
-                    JsonParser(br_.cfg_mgr->to_json_string()).parse(parsed_cfg);
                     AppConfig snap = br_.cfg_mgr->snapshot();
-                    std::ostringstream o;
-                    o << "{\"ok\":true,\"added\":\"" << json_escape(norm) << "\",\"whitelist\":[";
+                    JsonBuilder jb(512);
+                    jb.ch('{');
+                    jb.kv_bool("ok", true);
+                    jb.kv_str("added", norm);
+                    jb.key("whitelist"); jb.ch('[');
                     for (size_t i = 0; i < snap.whitelist.size(); ++i) {
-                        if (i > 0) o << ",";
-                        o << "\"" << json_escape(snap.whitelist[i]) << "\"";
+                        jb.comma_if(i > 0);
+                        jb.ch('"'); jb.raw(json_escape(snap.whitelist[i])); jb.ch('"');
                     }
-                    o << "],\"profiles\":{";
+                    jb.raw("],");
+                    jb.key("profiles"); jb.ch('{');
                     size_t pi = 0;
                     for (const auto& kv : snap.profiles) {
-                        if (pi++ > 0) o << ",";
-                        char gb[160];
-                        std::snprintf(gb, sizeof(gb), "\"%s\":{\"use_custom\":%s,\"saturation\":%.2f,\"contrast\":%.2f,\"brightness\":%.2f}",
-                                      json_escape(kv.first).c_str(), kv.second.use_custom ? "true" : "false",
-                                      kv.second.saturation, kv.second.contrast, kv.second.brightness);
-                        o << gb;
+                        jb.comma_if(pi++ > 0);
+                        jb.key(kv.first); jb.ch('{');
+                        jb.kv_bool("use_custom", kv.second.use_custom);
+                        jb.kv_float("saturation", kv.second.saturation);
+                        jb.kv_float("contrast", kv.second.contrast);
+                        jb.kv_float("brightness", kv.second.brightness, 2, false);
+                        jb.ch('}');
                     }
-                    o << "}}";
-                    return o.str();
+                    jb.raw("}}");
+                    return jb.take();
                 }
                 if (act == "browse_exe") {
                     wchar_t file_buf[MAX_PATH * 2] = {};
@@ -434,6 +467,7 @@ private:
                         if (it_w != p.obj.end() && it_w->second.is_arr()) {
                             c.whitelist.clear();
                             for (const auto& item : it_w->second.arr) {
+                                if (c.whitelist.size() >= 128) break;
                                 if (item.is_str()) {
                                     std::string n = normalize_exe_name(item.str);
                                     if (!n.empty()) c.whitelist.push_back(n);
@@ -444,12 +478,14 @@ private:
                         if (it_pr != p.obj.end() && it_pr->second.is_obj()) {
                             for (const auto& kv : it_pr->second.obj) {
                                 if (!kv.second.is_obj()) continue;
+                                std::string k = normalize_exe_name(kv.first);
+                                if (k.empty()) continue;
                                 GameProfile gp;
                                 gp.use_custom = kv.second.get_bool("use_custom", false);
-                                gp.saturation = clampf((float)kv.second.get_num("saturation", c.saturation), 1.0f, 2.2f);
-                                gp.contrast   = clampf((float)kv.second.get_num("contrast", c.contrast), 0.8f, 1.5f);
-                                gp.brightness = clampf((float)kv.second.get_num("brightness", c.brightness), -0.2f, 0.2f);
-                                c.profiles[kv.first] = gp;
+                                gp.saturation = clampf(static_cast<float>(kv.second.get_num("saturation", c.saturation)), 1.0f, 2.2f);
+                                gp.contrast   = clampf(static_cast<float>(kv.second.get_num("contrast", c.contrast)), 0.8f, 1.5f);
+                                gp.brightness = clampf(static_cast<float>(kv.second.get_num("brightness", c.brightness)), -0.2f, 0.2f);
+                                c.profiles[k] = gp;
                             }
                         }
                     }, true);
@@ -461,8 +497,11 @@ private:
                         std::string hm = p.get_str("hud_mode", c.hud_mode);
                         c.hud_mode = (hm == "in_game" || hm == "off") ? hm : "always";
                         std::string hp = p.get_str("hud_position", c.hud_position);
-                        c.hud_position = hp;
-                        c.hud_opacity = clampf((float)p.get_num("hud_opacity", c.hud_opacity), 0.40f, 1.0f);
+                        if (hp == "top_left" || hp == "top_center" || hp == "top_right" ||
+                            hp == "bottom_left" || hp == "bottom_center" || hp == "bottom_right") {
+                            c.hud_position = hp;
+                        }
+                        c.hud_opacity = clampf(static_cast<float>(p.get_num("hud_opacity", c.hud_opacity)), 0.40f, 1.0f);
                         auto it_i = p.obj.find("hud_items");
                         if (it_i != p.obj.end() && it_i->second.is_obj()) {
                             const auto& ho = it_i->second;
@@ -477,6 +516,22 @@ private:
                             c.hud_items.ram       = ho.get_bool("ram", false);
                         }
                     }, true);
+                    if (br_.telemetry) br_.telemetry->notify_config_changed();
+                    return "{\"ok\":true}";
+                }
+                if (act == "save_crosshair") {
+                    br_.cfg_mgr->update([&](AppConfig& c) {
+                        c.crosshair.enabled = p.get_bool("enabled", c.crosshair.enabled);
+                        c.crosshair.only_in_game = p.get_bool("only_in_game", c.crosshair.only_in_game);
+                        std::string xs = p.get_str("style", c.crosshair.style);
+                        if (xs == "cross" || xs == "dot" || xs == "t_cross" || xs == "circle_dot") c.crosshair.style = xs;
+                        c.crosshair.color_hex = sanitize_hex_color(p.get_str("color_hex", c.crosshair.color_hex));
+                        c.crosshair.size = static_cast<int>(clampf(static_cast<float>(p.get_num("size", c.crosshair.size)), 2.0f, 24.0f));
+                        c.crosshair.thickness = static_cast<int>(clampf(static_cast<float>(p.get_num("thickness", c.crosshair.thickness)), 1.0f, 6.0f));
+                        c.crosshair.gap = static_cast<int>(clampf(static_cast<float>(p.get_num("gap", c.crosshair.gap)), 0.0f, 16.0f));
+                        c.crosshair.center_dot = p.get_bool("center_dot", c.crosshair.center_dot);
+                        c.crosshair.outline = p.get_bool("outline", c.crosshair.outline);
+                    }, true);
                     return "{\"ok\":true}";
                 }
                 if (act == "save_hotkeys") {
@@ -487,13 +542,12 @@ private:
                             for (auto& kv : c.hotkeys) {
                                 auto f = it_h->second.obj.find(kv.first);
                                 if (f != it_h->second.obj.end() && f->second.is_str()) {
-                                    kv.second = f->second.str;
+                                    kv.second = f->second.str.substr(0, 48);
                                 }
                             }
                         }
                     }, true);
-                    br_.hotkeys->reload();
-                    Sleep(45);
+                    br_.hotkeys->reload_sync();
                     return "{\"ok\":true,\"statuses\":" + serialize_hk_statuses(br_.hotkeys->statuses()) + "}";
                 }
                 if (act == "take_screenshot") {
@@ -516,50 +570,66 @@ private:
                         c.screenshot_watermark = p.get_bool("screenshot_watermark", true);
                         c.start_with_windows   = want_startup;
                         c.thermal_alert_enabled = p.get_bool("thermal_alert_enabled", true);
-                        c.gpu_temp_limit_c = clampf((float)p.get_num("gpu_temp_limit_c", 85.0), 60.0f, 105.0f);
-                        c.cpu_temp_limit_c = clampf((float)p.get_num("cpu_temp_limit_c", 92.0), 60.0f, 110.0f);
+                        c.gpu_temp_limit_c = clampf(static_cast<float>(p.get_num("gpu_temp_limit_c", 85.0)), 60.0f, 105.0f);
+                        c.cpu_temp_limit_c = clampf(static_cast<float>(p.get_num("cpu_temp_limit_c", 92.0)), 60.0f, 110.0f);
                     }, true);
                     return "{\"ok\":true}";
                 }
+                if (act == "save_pro_features") {
+                    bool want_dl = p.get_bool("deep_link_enabled", true);
+                    register_gamepp_uri_scheme(want_dl);
+                    br_.cfg_mgr->update([&](AppConfig& c) {
+                        c.pro_etw_telemetry = p.get_bool("pro_etw_telemetry", c.pro_etw_telemetry);
+                        c.auto_boost_hz     = p.get_bool("auto_boost_hz", c.auto_boost_hz);
+                        c.target_game_hz    = static_cast<int>(clampf(static_cast<float>(p.get_num("target_game_hz", c.target_game_hz)), 0.0f, 540.0f));
+                        c.auto_power_plan   = p.get_bool("auto_power_plan", c.auto_power_plan);
+                        c.deep_link_enabled = want_dl;
+                    }, true);
+                    if (br_.telemetry) br_.telemetry->notify_config_changed();
+                    br_.recompute_color();
+                    return std::string("{\"ok\":true,\"deeplink_registered\":") +
+                           (is_gamepp_uri_scheme_registered() ? "true}" : "false}");
+                }
                 if (act == "set_mouse_raw") {
-                    bool ok = set_mouse_raw_precision_1to1(p.get_bool("raw", true));
-                    return ok ? "{\"ok\":true}" : "{\"ok\":false}";
+                    return set_mouse_raw_precision_1to1(p.get_bool("raw", true)) ? "{\"ok\":true}" : "{\"ok\":false}";
                 }
                 if (act == "trim_ram") {
                     trim_working_set_ram_mb();
-                    char b[64];
-                    std::snprintf(b, sizeof(b), "{\"ok\":true,\"ram_mb\":%.1f}", current_process_ram_mb());
-                    return b;
+                    return "{\"ok\":true,\"ram_mb\":" + fmt_float(current_process_ram_mb(), 1) + "}";
                 }
                 if (act == "check_update") {
-                    AppConfig cfg = br_.cfg_mgr->snapshot();
-                    UpdateCheckInfo u = check_github_update(cfg.github_repo);
-                    char b[512];
-                    std::snprintf(
-                        b, sizeof(b),
-                        "{\"checked\":%s,\"has_update\":%s,\"latest_version\":\"%s\","
-                        "\"release_url\":\"%s\",\"download_url\":\"%s\"}",
-                        u.checked ? "true" : "false",
-                        u.has_update ? "true" : "false",
-                        json_escape(u.latest_version).c_str(),
-                        json_escape(u.release_url).c_str(),
-                        json_escape(u.download_url).c_str()
-                    );
-                    return b;
+                    UpdateCheckInfo u = check_github_update();
+                    {
+                        std::lock_guard<std::mutex> lk(upd_mu_);
+                        last_update_info_ = u;
+                    }
+                    JsonBuilder jb(220);
+                    jb.ch('{');
+                    jb.kv_bool("checked", u.checked);
+                    jb.kv_bool("has_update", u.has_update);
+                    jb.kv_str("latest_version", u.latest_version);
+                    jb.kv_str("release_url", u.release_url, false);
+                    jb.ch('}');
+                    return jb.take();
                 }
                 if (act == "install_update") {
-                    std::string url = p.get_str("url", "");
-                    std::thread([this, url]() {
-                        download_and_self_update(url, br_.request_quit);
+                    UpdateCheckInfo snap_upd;
+                    {
+                        std::lock_guard<std::mutex> lk(upd_mu_);
+                        snap_upd = last_update_info_;
+                    }
+                    std::thread([this, snap_upd]() {
+                        download_and_self_update(snap_upd, br_.request_quit);
                     }).detach();
                     return "{\"ok\":true}";
                 }
                 if (act == "open_url") {
                     std::string url = p.get_str("url", "");
-                    if (url.rfind("https://", 0) == 0) {
+                    if (sec::is_allowed_external_browser_url(url)) {
                         ShellExecuteW(nullptr, L"open", utf8_to_wide(url).c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+                        return "{\"ok\":true}";
                     }
-                    return "{\"ok\":true}";
+                    return "{\"ok\":false,\"err\":\"url_not_allowed\"}";
                 }
                 return "{\"ok\":false}";
             });
@@ -568,16 +638,16 @@ private:
             w.run();
         }
 
-        // Ngay sau khi người dùng đóng cửa sổ Cài đặt (X):
-        // WebView2 Controller đã Close() và hủy hoàn toàn -> ép giải phóng Working Set RAM về mức tối thiểu (~5 MB)!
         hwnd_.store(nullptr);
         is_open_.store(false);
-        Sleep(160);
+        if (br_.telemetry) br_.telemetry->set_ui_active(false);
         trim_working_set_ram_mb();
     }
 
     AppRuntimeBridge br_;
     std::vector<CommunityPreset> presets_;
+    std::mutex upd_mu_;
+    UpdateCheckInfo last_update_info_;
     std::mutex thread_mu_;
     std::thread worker_;
     std::atomic<HWND> hwnd_{nullptr};

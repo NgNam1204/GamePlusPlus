@@ -1,30 +1,31 @@
 #pragma once
-// common.hpp — Cấu trúc dữ liệu cốt lõi, trình đọc/ghi JSON gọn nhẹ, chuẩn hóa đường dẫn UTF-8/UTF-16
-// và bộ mã hóa/giải mã GPP-Code cho Game++ v4.0 Native (By NgNamm).
+// common.hpp — Nền tảng C++20 tinh gọn cho Game++ v4.0 (By NgNamm)
+// - P2: Không phụ thuộc <iostream>/<sstream>/<fstream>/<iomanip> (giảm ~1 MB static libstdc++).
+// - Tích hợp RAII Handles dùng chung, đọc/ghi file nguyên tử qua Win32 API, JsonParser/JsonBuilder & GPP-Code.
 
-#ifndef UNICODE
-#define UNICODE
-#endif
-#ifndef _UNICODE
-#define _UNICODE
-#endif
+#ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
 #define NOMINMAX
+#endif
 
 #include <windows.h>
 #include <shlobj.h>
 #include <algorithm>
+#include <array>
+#include <charconv>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
-#include <fstream>
+#include <cstring>
 #include <functional>
-#include <iomanip>
 #include <map>
+#include <memory>
 #include <mutex>
-#include <regex>
-#include <sstream>
+#include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace gpp {
@@ -33,50 +34,99 @@ constexpr const char* APP_VERSION = "4.0.0";
 constexpr const char* AUTHOR_CREDIT = "By NgNamm";
 constexpr const char* DEFAULT_GITHUB_REPO = "NgNam1204/GamePlusPlus";
 
-inline float clampf(float v, float lo, float hi) {
+// ---------------------------------------------------------------------------
+// 1. Bộ quản lý tài nguyên Win32 RAII dùng chung (~40 dòng, 0 overhead)
+// ---------------------------------------------------------------------------
+struct KernelHandleCloser {
+    void operator()(HANDLE h) const noexcept {
+        if (h && h != INVALID_HANDLE_VALUE) CloseHandle(h);
+    }
+};
+using UniqueHandle = std::unique_ptr<void, KernelHandleCloser>;
+
+struct RegKeyCloser {
+    void operator()(HKEY h) const noexcept {
+        if (h) RegCloseKey(h);
+    }
+};
+using UniqueRegKey = std::unique_ptr<std::remove_pointer_t<HKEY>, RegKeyCloser>;
+
+struct GdiObjectDeleter {
+    void operator()(HGDIOBJ h) const noexcept {
+        if (h) DeleteObject(h);
+    }
+};
+using UniqueGdiObj = std::unique_ptr<void, GdiObjectDeleter>;
+
+struct MemDcDeleter {
+    void operator()(HDC h) const noexcept {
+        if (h) DeleteDC(h);
+    }
+};
+using UniqueMemDc = std::unique_ptr<std::remove_pointer_t<HDC>, MemDcDeleter>;
+
+struct ScreenDcRelease {
+    HDC hdc = nullptr;
+    explicit ScreenDcRelease(HDC h) noexcept : hdc(h) {}
+    ~ScreenDcRelease() { if (hdc) ReleaseDC(nullptr, hdc); }
+    ScreenDcRelease(const ScreenDcRelease&) = delete;
+    ScreenDcRelease& operator=(const ScreenDcRelease&) = delete;
+};
+
+// ---------------------------------------------------------------------------
+// 2. Toán học biên an toàn & Chuyển đổi chuỗi UTF-8 <-> UTF-16 dùng chung
+// ---------------------------------------------------------------------------
+inline float clampf(float v, float lo, float hi) noexcept {
+    if (!std::isfinite(v)) return lo;
     return std::max(lo, std::min(hi, v));
 }
 
-inline std::wstring utf8_to_wide(const std::string& str) {
+inline float safe_clampf(float v, float lo, float hi, float fallback) noexcept {
+    if (!std::isfinite(v)) return std::max(lo, std::min(hi, fallback));
+    return std::max(lo, std::min(hi, v));
+}
+
+inline std::wstring utf8_to_wide(std::string_view str) {
     if (str.empty()) return L"";
-    int sz = MultiByteToWideChar(CP_UTF8, 0, str.data(), (int)str.size(), nullptr, 0);
+    int sz = MultiByteToWideChar(CP_UTF8, 0, str.data(), static_cast<int>(str.size()), nullptr, 0);
     if (sz <= 0) return L"";
-    std::wstring out(sz, L'\0');
-    MultiByteToWideChar(CP_UTF8, 0, str.data(), (int)str.size(), out.data(), sz);
+    std::wstring out(static_cast<size_t>(sz), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, str.data(), static_cast<int>(str.size()), out.data(), sz);
     return out;
 }
 
-inline std::string wide_to_utf8(const std::wstring& wstr) {
+inline std::string wide_to_utf8(std::wstring_view wstr) {
     if (wstr.empty()) return "";
-    int sz = WideCharToMultiByte(CP_UTF8, 0, wstr.data(), (int)wstr.size(), nullptr, 0, nullptr, nullptr);
+    int sz = WideCharToMultiByte(CP_UTF8, 0, wstr.data(), static_cast<int>(wstr.size()), nullptr, 0, nullptr, nullptr);
     if (sz <= 0) return "";
-    std::string out(sz, '\0');
-    WideCharToMultiByte(CP_UTF8, 0, wstr.data(), (int)wstr.size(), out.data(), sz, nullptr, nullptr);
+    std::string out(static_cast<size_t>(sz), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, wstr.data(), static_cast<int>(wstr.size()), out.data(), sz, nullptr, nullptr);
     return out;
 }
 
-inline std::string to_lower_ascii(std::string s) {
+inline std::string to_lower_ascii(std::string_view sv) {
+    std::string s(sv);
     for (char& c : s) {
         if (c >= 'A' && c <= 'Z') c = char(c - 'A' + 'a');
     }
     return s;
 }
 
-inline std::string trim_str(const std::string& s) {
+inline std::string trim_str(std::string_view s) {
     size_t a = 0, b = s.size();
-    while (a < b && (unsigned char)s[a] <= ' ') ++a;
-    while (b > a && (unsigned char)s[b - 1] <= ' ') --b;
-    return s.substr(a, b - a);
+    while (a < b && static_cast<unsigned char>(s[a]) <= ' ') ++a;
+    while (b > a && static_cast<unsigned char>(s[b - 1]) <= ' ') --b;
+    return std::string(s.substr(a, b - a));
 }
 
-inline std::string normalize_exe_name(const std::string& raw) {
+inline std::string normalize_exe_name(std::string_view raw) {
     std::string s = trim_str(raw);
     while (!s.empty() && (s.front() == '"' || s.front() == '\'')) s.erase(s.begin());
     while (!s.empty() && (s.back() == '"' || s.back() == '\'')) s.pop_back();
     size_t slash = s.find_last_of("/\\");
     if (slash != std::string::npos) s = s.substr(slash + 1);
     s = trim_str(s);
-    if (s.empty()) return "";
+    if (s.empty() || s.size() > 128) return "";
     std::string low = to_lower_ascii(s);
     if (low.size() < 4 || low.substr(low.size() - 4) != ".exe") {
         s += ".exe";
@@ -84,6 +134,9 @@ inline std::string normalize_exe_name(const std::string& raw) {
     return s;
 }
 
+// ---------------------------------------------------------------------------
+// 3. Đọc / Ghi file Win32 gốc (Thay hoàn toàn <fstream>)
+// ---------------------------------------------------------------------------
 inline std::wstring get_exe_path() {
     wchar_t buf[MAX_PATH * 2] = {};
     DWORD len = GetModuleFileNameW(nullptr, buf, MAX_PATH * 2);
@@ -96,7 +149,96 @@ inline std::wstring get_app_dir() {
     return (pos != std::wstring::npos) ? exe.substr(0, pos) : L".";
 }
 
-inline std::string json_escape(const std::string& s) {
+inline bool file_exists_w(const std::wstring& path) noexcept {
+    DWORD attr = GetFileAttributesW(path.c_str());
+    return (attr != INVALID_FILE_ATTRIBUTES) && ((attr & FILE_ATTRIBUTE_DIRECTORY) == 0);
+}
+
+inline bool read_file_bytes(const std::wstring& path, std::string& out, size_t max_bytes = 2 * 1024 * 1024) {
+    UniqueHandle h(CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                               nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr));
+    if (!h || h.get() == INVALID_HANDLE_VALUE) return false;
+    LARGE_INTEGER sz{};
+    if (!GetFileSizeEx(h.get(), &sz) || sz.QuadPart < 0 || static_cast<uint64_t>(sz.QuadPart) > max_bytes) {
+        return false;
+    }
+    out.resize(static_cast<size_t>(sz.QuadPart));
+    if (out.empty()) return true;
+    DWORD read = 0;
+    if (!ReadFile(h.get(), out.data(), static_cast<DWORD>(out.size()), &read, nullptr) || read != out.size()) {
+        out.clear();
+        return false;
+    }
+    return true;
+}
+
+inline bool write_file_bytes(const std::wstring& path, std::span<const uint8_t> data) {
+    UniqueHandle h(CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr,
+                               CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr));
+    if (!h || h.get() == INVALID_HANDLE_VALUE) return false;
+    if (data.empty()) return true;
+    DWORD written = 0;
+    return WriteFile(h.get(), data.data(), static_cast<DWORD>(data.size()), &written, nullptr) &&
+           written == data.size();
+}
+
+inline bool write_file_atomic(const std::wstring& path, std::string_view content) {
+    std::wstring tmp = path + L".tmp";
+    auto sp = std::span<const uint8_t>(reinterpret_cast<const uint8_t*>(content.data()), content.size());
+    if (!write_file_bytes(tmp, sp)) return false;
+    if (!MoveFileExW(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+        DeleteFileW(tmp.c_str());
+        return false;
+    }
+    return true;
+}
+
+inline std::wstring get_appdata_gpp_dir() {
+    wchar_t buf[MAX_PATH] = {};
+    if (SUCCEEDED(SHGetFolderPathW(nullptr, CSIDL_APPDATA, nullptr, 0, buf)) && buf[0] != L'\0') {
+        std::wstring dir = std::wstring(buf) + L"\\GamePlusPlus";
+        CreateDirectoryW(dir.c_str(), nullptr);
+        return dir;
+    }
+    return get_app_dir();
+}
+
+inline std::wstring resolve_storage_dir(const std::wstring& app_dir, const std::wstring& appdata_dir, bool& out_is_portable) {
+    if (file_exists_w(app_dir + L"\\portable.flag") || file_exists_w(app_dir + L"\\config.json")) {
+        out_is_portable = true;
+        return app_dir;
+    }
+    out_is_portable = false;
+    return appdata_dir;
+}
+
+// ---------------------------------------------------------------------------
+// 4. Định dạng số & JSON Builder / Parser gọn nhẹ (Không dùng std::locale)
+// ---------------------------------------------------------------------------
+inline std::string fmt_int(int64_t v) {
+    char buf[24];
+    auto [ptr, ec] = std::to_chars(buf, buf + sizeof(buf), v);
+    return (ec == std::errc()) ? std::string(buf, ptr) : "0";
+}
+
+inline std::string fmt_float(float v, int decimals = 2) {
+    if (!std::isfinite(v)) return "0.0";
+    int scale = (decimals == 1) ? 10 : ((decimals == 0) ? 1 : 100);
+    int64_t r = std::llround(static_cast<double>(v) * scale);
+    if (decimals == 0) return fmt_int(r);
+
+    std::string out;
+    if (r < 0) { out.push_back('-'); r = -r; }
+    out += fmt_int(r / scale);
+    out.push_back('.');
+    int64_t frac = r % scale;
+    if (decimals == 2 && frac < 10) out.push_back('0');
+    out += fmt_int(frac);
+    return out;
+}
+
+inline std::string json_escape(std::string_view s) {
+    static constexpr char kHex[] = "0123456789abcdef";
     std::string out;
     out.reserve(s.size() + 8);
     for (unsigned char c : s) {
@@ -110,20 +252,56 @@ inline std::string json_escape(const std::string& s) {
             case '\t': out += "\\t"; break;
             default:
                 if (c < 0x20) {
-                    char hex[8];
-                    std::snprintf(hex, sizeof(hex), "\\u%04x", (unsigned)c);
-                    out += hex;
+                    out += "\\u00";
+                    out.push_back(kHex[c >> 4]);
+                    out.push_back(kHex[c & 0x0F]);
                 } else {
-                    out.push_back((char)c);
+                    out.push_back(static_cast<char>(c));
                 }
         }
     }
     return out;
 }
 
-// ---------------------------------------------------------------------------
-// Minimal Recursive-Descent JSON Value (Zero external library needed!)
-// ---------------------------------------------------------------------------
+class JsonBuilder {
+public:
+    explicit JsonBuilder(size_t reserve_bytes = 512) { s_.reserve(reserve_bytes); }
+
+    void raw(std::string_view sv) { s_.append(sv); }
+    void ch(char c) { s_.push_back(c); }
+    void comma_if(bool cond) { if (cond) s_.push_back(','); }
+
+    void key(std::string_view k) {
+        s_.push_back('"');
+        s_.append(json_escape(k));
+        s_.append("\":");
+    }
+    void kv_str(std::string_view k, std::string_view v, bool comma = true) {
+        key(k); s_.push_back('"'); s_.append(json_escape(v)); s_.push_back('"');
+        if (comma) s_.push_back(',');
+    }
+    void kv_bool(std::string_view k, bool v, bool comma = true) {
+        key(k); s_.append(v ? "true" : "false");
+        if (comma) s_.push_back(',');
+    }
+    void kv_int(std::string_view k, int64_t v, bool comma = true) {
+        key(k); s_.append(fmt_int(v));
+        if (comma) s_.push_back(',');
+    }
+    void kv_float(std::string_view k, float v, int dec = 2, bool comma = true) {
+        key(k); s_.append(fmt_float(v, dec));
+        if (comma) s_.push_back(',');
+    }
+    void kv_raw(std::string_view k, std::string_view raw_json, bool comma = true) {
+        key(k); s_.append(raw_json);
+        if (comma) s_.push_back(',');
+    }
+
+    std::string take() { return std::move(s_); }
+private:
+    std::string s_;
+};
+
 struct JsonVal {
     enum Type { Null, Bool, Number, String, Array, Object } type = Null;
     bool b = false;
@@ -154,50 +332,51 @@ struct JsonVal {
 
 class JsonParser {
 public:
-    explicit JsonParser(const std::string& src) : s_(src), i_(0) {}
+    explicit JsonParser(std::string_view src) : s_(src), i_(0) {}
 
     bool parse(JsonVal& out) {
+        if (s_.size() > 1024 * 1024) return false;
         skip_ws();
-        if (!parse_val(out)) return false;
+        if (!parse_val(out, 0)) return false;
         skip_ws();
         return true;
     }
 
 private:
-    const std::string& s_;
+    static constexpr int kMaxDepth = 16;
+    std::string_view s_;
     size_t i_;
 
     void skip_ws() {
-        while (i_ < s_.size() && (unsigned char)s_[i_] <= ' ') ++i_;
+        while (i_ < s_.size() && static_cast<unsigned char>(s_[i_]) <= ' ') ++i_;
     }
 
-    bool parse_val(JsonVal& v) {
+    bool parse_val(JsonVal& v, int depth) {
+        if (depth > kMaxDepth) return false;
         skip_ws();
         if (i_ >= s_.size()) return false;
         char c = s_[i_];
-        if (c == '{') return parse_obj(v);
-        if (c == '[') return parse_arr(v);
-        if (c == '"') {
-            v.type = JsonVal::String;
-            return parse_str(v.str);
-        }
-        if (c == 't' && s_.compare(i_, 4, "true") == 0) {
-            v.type = JsonVal::Bool; v.b = true; i_ += 4; return true;
-        }
-        if (c == 'f' && s_.compare(i_, 5, "false") == 0) {
-            v.type = JsonVal::Bool; v.b = false; i_ += 5; return true;
-        }
-        if (c == 'n' && s_.compare(i_, 4, "null") == 0) {
-            v.type = JsonVal::Null; i_ += 4; return true;
-        }
+        if (c == '{') return parse_obj(v, depth + 1);
+        if (c == '[') return parse_arr(v, depth + 1);
+        if (c == '"') { v.type = JsonVal::String; return parse_str(v.str); }
+        if (c == 't' && s_.substr(i_, 4) == "true")  { v.type = JsonVal::Bool; v.b = true;  i_ += 4; return true; }
+        if (c == 'f' && s_.substr(i_, 5) == "false") { v.type = JsonVal::Bool; v.b = false; i_ += 5; return true; }
+        if (c == 'n' && s_.substr(i_, 4) == "null")  { v.type = JsonVal::Null; i_ += 4; return true; }
         if (c == '-' || (c >= '0' && c <= '9')) {
-            const char* start = s_.c_str() + i_;
+            size_t end_idx = i_;
+            while (end_idx < s_.size()) {
+                char ch = s_[end_idx];
+                if ((ch >= '0' && ch <= '9') || ch == '-' || ch == '+' || ch == '.' || ch == 'e' || ch == 'E') ++end_idx;
+                else break;
+            }
+            if (end_idx == i_ || end_idx - i_ > 64) return false;
+            std::string num_tok(s_.substr(i_, end_idx - i_));
             char* endp = nullptr;
-            double d = std::strtod(start, &endp);
-            if (endp == start) return false;
+            double d = std::strtod(num_tok.c_str(), &endp);
+            if (endp == num_tok.c_str() || !std::isfinite(d)) return false;
             v.type = JsonVal::Number;
             v.num = d;
-            i_ = (size_t)(endp - s_.c_str());
+            i_ += static_cast<size_t>(endp - num_tok.c_str());
             return true;
         }
         return false;
@@ -224,16 +403,18 @@ private:
                     case 't': out.push_back('\t'); break;
                     case 'u': {
                         if (i_ + 4 > s_.size()) return false;
-                        unsigned code = (unsigned)std::strtoul(s_.substr(i_, 4).c_str(), nullptr, 16);
+                        unsigned code = 0;
+                        auto [ptr, ec] = std::from_chars(s_.data() + i_, s_.data() + i_ + 4, code, 16);
+                        if (ec != std::errc() || ptr != s_.data() + i_ + 4) return false;
                         i_ += 4;
-                        if (code < 0x80) out.push_back((char)code);
+                        if (code < 0x80) out.push_back(static_cast<char>(code));
                         else if (code < 0x800) {
-                            out.push_back((char)(0xC0 | (code >> 6)));
-                            out.push_back((char)(0x80 | (code & 0x3F)));
+                            out.push_back(static_cast<char>(0xC0 | (code >> 6)));
+                            out.push_back(static_cast<char>(0x80 | (code & 0x3F)));
                         } else {
-                            out.push_back((char)(0xE0 | (code >> 12)));
-                            out.push_back((char)(0x80 | ((code >> 6) & 0x3F)));
-                            out.push_back((char)(0x80 | (code & 0x3F)));
+                            out.push_back(static_cast<char>(0xE0 | (code >> 12)));
+                            out.push_back(static_cast<char>(0x80 | ((code >> 6) & 0x3F)));
+                            out.push_back(static_cast<char>(0x80 | (code & 0x3F)));
                         }
                         break;
                     }
@@ -246,7 +427,7 @@ private:
         return false;
     }
 
-    bool parse_arr(JsonVal& v) {
+    bool parse_arr(JsonVal& v, int depth) {
         v.type = JsonVal::Array;
         v.arr.clear();
         ++i_;
@@ -254,7 +435,7 @@ private:
         if (i_ < s_.size() && s_[i_] == ']') { ++i_; return true; }
         while (i_ < s_.size()) {
             JsonVal elem;
-            if (!parse_val(elem)) return false;
+            if (!parse_val(elem, depth)) return false;
             v.arr.push_back(std::move(elem));
             skip_ws();
             if (i_ < s_.size() && s_[i_] == ',') { ++i_; continue; }
@@ -264,7 +445,7 @@ private:
         return false;
     }
 
-    bool parse_obj(JsonVal& v) {
+    bool parse_obj(JsonVal& v, int depth) {
         v.type = JsonVal::Object;
         v.obj.clear();
         ++i_;
@@ -278,7 +459,7 @@ private:
             if (i_ >= s_.size() || s_[i_] != ':') return false;
             ++i_;
             JsonVal val;
-            if (!parse_val(val)) return false;
+            if (!parse_val(val, depth)) return false;
             v.obj[key] = std::move(val);
             skip_ws();
             if (i_ < s_.size() && s_[i_] == ',') { ++i_; continue; }
@@ -290,7 +471,7 @@ private:
 };
 
 // ---------------------------------------------------------------------------
-// Cấu trúc Hồ sơ Game & Cấu hình ứng dụng v4.0
+// 5. Cấu trúc Hồ sơ Game, GPP-Code & ConfigManager
 // ---------------------------------------------------------------------------
 struct GameProfile {
     bool use_custom = false;
@@ -311,10 +492,36 @@ struct HudItems {
     bool ram = false;
 };
 
+struct CrosshairConfig {
+    bool enabled = false;
+    bool only_in_game = false;
+    std::string style = "cross";     // cross | dot | t_cross | circle_dot
+    std::string color_hex = "#00F5A0";
+    int size = 8;                    // 2..24 px
+    int thickness = 2;               // 1..6 px
+    int gap = 3;                     // 0..16 px
+    bool center_dot = true;
+    bool outline = true;
+};
+
+inline std::string sanitize_hex_color(std::string_view raw, std::string_view fallback = "#00F5A0") {
+    if (raw.size() == 7 && raw[0] == '#') {
+        bool ok = true;
+        for (size_t i = 1; i < 7; ++i) {
+            char c = raw[i];
+            if (!((c >= '0' && c <= '9') || (c >= 'A' && c <= 'F') || (c >= 'a' && c <= 'f'))) {
+                ok = false; break;
+            }
+        }
+        if (ok) return std::string(raw);
+    }
+    return std::string(fallback);
+}
+
 struct AppConfig {
-    std::string language = "vi";        // "vi" | "en"
-    std::string theme = "dark";         // "dark" | "light"
-    std::string color_backend = "dwm";  // "dwm" | "nvapi"
+    std::string language = "vi";
+    std::string theme = "dark";
+    std::string color_backend = "dwm"; // dwm | auto_hw | nvapi | adlx | igcl
 
     float saturation = 1.65f;
     float contrast = 1.05f;
@@ -326,10 +533,11 @@ struct AppConfig {
     bool night_warmth_enabled = false;
     float night_warmth = 0.35f;
 
-    std::string hud_mode = "always";        // "always" | "in_game" | "off"
-    std::string hud_position = "top_center";// 6 anchors
+    std::string hud_mode = "always";
+    std::string hud_position = "top_center";
     float hud_opacity = 0.92f;
     HudItems hud_items;
+    CrosshairConfig crosshair;
 
     bool screenshot_watermark = true;
     bool screenshot_clipboard = true;
@@ -351,12 +559,16 @@ struct AppConfig {
     std::string github_repo = DEFAULT_GITHUB_REPO;
     bool start_with_windows = false;
     int poll_interval_ms = 400;
+
+    // P3.2: Tùy chọn nâng cao (mặc định tắt để giữ an toàn & không can thiệp hệ thống khi chưa được phép)
+    bool pro_etw_telemetry = false;
+    bool auto_boost_hz = false;
+    int target_game_hz = 0; // 0 = Tự chọn tần số quét cao nhất hỗ trợ ở độ phân giải hiện tại
+    bool auto_power_plan = false;
+    bool deep_link_enabled = true;
 };
 
-// ---------------------------------------------------------------------------
-// Mã hóa & Giải mã GPP-Code (VD: GPP1-VALPRO-S175-C108-B+02-W00)
-// ---------------------------------------------------------------------------
-inline std::string encode_gpp_code(float sat, float con, float bri, float warmth = 0.0f, const std::string& raw_tag = "CUSTOM") {
+inline std::string encode_gpp_code(float sat, float con, float bri, float warmth = 0.0f, std::string_view raw_tag = "CUSTOM") {
     std::string tag;
     for (char c : raw_tag) {
         if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) tag.push_back(c);
@@ -365,10 +577,10 @@ inline std::string encode_gpp_code(float sat, float con, float bri, float warmth
     if (tag.size() < 2) tag = "CUSTOM";
     if (tag.size() > 10) tag.resize(10);
 
-    int s_i = (int)std::lround(clampf(sat, 1.0f, 2.2f) * 100.0f);
-    int c_i = (int)std::lround(clampf(con, 0.8f, 1.5f) * 100.0f);
-    int b_i = (int)std::lround(clampf(bri, -0.2f, 0.2f) * 100.0f);
-    int w_i = (int)std::lround(clampf(warmth, 0.0f, 1.0f) * 100.0f);
+    int s_i = static_cast<int>(std::lround(clampf(sat, 1.0f, 2.2f) * 100.0f));
+    int c_i = static_cast<int>(std::lround(clampf(con, 0.8f, 1.5f) * 100.0f));
+    int b_i = static_cast<int>(std::lround(clampf(bri, -0.2f, 0.2f) * 100.0f));
+    int w_i = static_cast<int>(std::lround(clampf(warmth, 0.0f, 1.0f) * 100.0f));
 
     char buf[96];
     std::snprintf(buf, sizeof(buf), "GPP1-%s-S%03d-C%03d-B%c%02d-W%02d",
@@ -386,31 +598,79 @@ struct DecodedGppCode {
     std::string canonical;
 };
 
-inline DecodedGppCode decode_gpp_code(const std::string& text) {
+inline DecodedGppCode decode_gpp_code(std::string_view text) {
     DecodedGppCode res;
-    static const std::regex re(R"(GPP1-([A-Za-z0-9_]{2,14})-S(\d{3})-C(\d{3})-B([+-]\d{2})(?:-W(\d{2}))?)", std::regex::icase);
-    std::smatch m;
-    if (!std::regex_search(text, m, re)) return res;
+    if (text.size() < 22 || text.size() > 2048) return res;
+
+    auto up = [](char c) { return (c >= 'a' && c <= 'z') ? char(c - 'a' + 'A') : c; };
+    size_t start = std::string_view::npos;
+    for (size_t i = 0; i + 5 <= text.size(); ++i) {
+        if (up(text[i]) == 'G' && up(text[i + 1]) == 'P' && up(text[i + 2]) == 'P' &&
+            text[i + 3] == '1' && text[i + 4] == '-') {
+            start = i;
+            break;
+        }
+    }
+    if (start == std::string_view::npos) return res;
+
+    std::string_view sv = text.substr(start + 5);
+    size_t d1 = sv.find('-');
+    if (d1 == std::string_view::npos || d1 < 2 || d1 > 14) return res;
+    std::string_view tag_sv = sv.substr(0, d1);
+    for (char c : tag_sv) {
+        bool ok = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+        if (!ok) return res;
+    }
+
+    sv.remove_prefix(d1 + 1);
+    auto parse_fixed_int = [](std::string_view tok, int& out) -> bool {
+        if (tok.empty()) return false;
+        auto [ptr, ec] = std::from_chars(tok.data(), tok.data() + tok.size(), out);
+        return ec == std::errc() && ptr == tok.data() + tok.size();
+    };
+
+    if (sv.size() < 15) return res;
+    if (up(sv[0]) != 'S' || sv[4] != '-' || up(sv[5]) != 'C' || sv[9] != '-' || up(sv[10]) != 'B') return res;
+    char b_sign = sv[11];
+    if (b_sign != '+' && b_sign != '-') return res;
+
+    int s_i = 0, c_i = 0, b_abs = 0, w_i = 0;
+    if (!parse_fixed_int(sv.substr(1, 3), s_i)) return res;
+    if (!parse_fixed_int(sv.substr(6, 3), c_i)) return res;
+    if (!parse_fixed_int(sv.substr(12, 2), b_abs)) return res;
+    int b_i = (b_sign == '-') ? -b_abs : b_abs;
+
+    if (sv.size() >= 18 && sv[14] == '-' && up(sv[15]) == 'W') {
+        if (!parse_fixed_int(sv.substr(16, 2), w_i)) return res;
+    }
 
     res.valid = true;
-    res.tag = m[1].str();
-    res.saturation = std::round(clampf(std::stoi(m[2].str()) / 100.0f, 1.0f, 2.2f) * 100.0f) / 100.0f;
-    res.contrast   = std::round(clampf(std::stoi(m[3].str()) / 100.0f, 0.8f, 1.5f) * 100.0f) / 100.0f;
-    res.brightness = std::round(clampf(std::stoi(m[4].str()) / 100.0f, -0.2f, 0.2f) * 100.0f) / 100.0f;
-    res.warmth     = m[5].matched ? (std::round(clampf(std::stoi(m[5].str()) / 100.0f, 0.0f, 1.0f) * 100.0f) / 100.0f) : 0.0f;
+    res.tag = std::string(tag_sv);
+    res.saturation = std::round(safe_clampf(s_i / 100.0f, 1.0f, 2.2f, 1.65f) * 100.0f) / 100.0f;
+    res.contrast   = std::round(safe_clampf(c_i / 100.0f, 0.8f, 1.5f, 1.05f) * 100.0f) / 100.0f;
+    res.brightness = std::round(safe_clampf(b_i / 100.0f, -0.2f, 0.2f, 0.0f) * 100.0f) / 100.0f;
+    res.warmth     = std::round(safe_clampf(w_i / 100.0f, 0.0f, 1.0f, 0.0f) * 100.0f) / 100.0f;
     res.canonical  = encode_gpp_code(res.saturation, res.contrast, res.brightness, res.warmth, res.tag);
     return res;
 }
 
-// ---------------------------------------------------------------------------
-// ConfigManager (Đọc/ghi nguyên tử config.json + tương thích hoàn toàn bản v3)
-// ---------------------------------------------------------------------------
 class ConfigManager {
 public:
     ConfigManager() {
-        path_ = get_app_dir() + L"\\config.json";
+        storage_dir_ = resolve_storage_dir(get_app_dir(), get_appdata_gpp_dir(), is_portable_);
+        path_ = storage_dir_ + L"\\config.json";
         load();
     }
+
+    ConfigManager(const std::wstring& custom_app_dir, const std::wstring& custom_appdata_dir) {
+        storage_dir_ = resolve_storage_dir(custom_app_dir, custom_appdata_dir, is_portable_);
+        path_ = storage_dir_ + L"\\config.json";
+        load();
+    }
+
+    bool is_portable() const noexcept { return is_portable_; }
+    const std::wstring& storage_dir() const noexcept { return storage_dir_; }
+    const std::wstring& config_path() const noexcept { return path_; }
 
     AppConfig snapshot() const {
         std::lock_guard<std::mutex> lk(mu_);
@@ -435,34 +695,28 @@ public:
         cfg_ = AppConfig{};
         cfg_.profiles["VALORANT-Win64-Shipping.exe"] = GameProfile{false, 1.70f, 1.06f, 0.02f};
 
-        std::ifstream ifs(path_.c_str(), std::ios::binary);
-        if (!ifs) {
+        std::string raw;
+        if (!read_file_bytes(path_, raw)) {
             write_unlocked();
             return;
         }
-        std::string raw((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
-        ifs.close();
 
         JsonVal root;
-        JsonParser parser(raw);
-        if (!parser.parse(root) || !root.is_obj()) {
+        if (!JsonParser(raw).parse(root) || !root.is_obj()) {
             write_unlocked();
             return;
         }
 
-        std::string lang = root.get_str("language", "vi");
-        cfg_.language = (lang == "en") ? "en" : "vi";
-
+        cfg_.language = (root.get_str("language", "vi") == "en") ? "en" : "vi";
         std::string th = root.get_str("theme", "dark");
-        if (th == "arctic_light" || th == "discord_light" || th == "light") cfg_.theme = "light";
-        else cfg_.theme = "dark";
-
+        cfg_.theme = (th == "arctic_light" || th == "discord_light" || th == "light") ? "light" : "dark";
         std::string cb = root.get_str("color_backend", "dwm");
-        cfg_.color_backend = (cb == "nvapi") ? "nvapi" : "dwm";
+        if (cb == "nvapi" || cb == "adlx" || cb == "igcl" || cb == "auto_hw") cfg_.color_backend = cb;
+        else cfg_.color_backend = "dwm";
 
-        cfg_.saturation = clampf((float)root.get_num("saturation", 1.65), 1.0f, 2.2f);
-        cfg_.contrast   = clampf((float)root.get_num("contrast", 1.05), 0.8f, 1.5f);
-        cfg_.brightness = clampf((float)root.get_num("brightness", 0.02), -0.2f, 0.2f);
+        cfg_.saturation = clampf(static_cast<float>(root.get_num("saturation", 1.65)), 1.0f, 2.2f);
+        cfg_.contrast   = clampf(static_cast<float>(root.get_num("contrast", 1.05)), 0.8f, 1.5f);
+        cfg_.brightness = clampf(static_cast<float>(root.get_num("brightness", 0.02)), -0.2f, 0.2f);
 
         auto it_wl = root.obj.find("whitelist");
         if (it_wl != root.obj.end() && it_wl->second.is_arr()) {
@@ -488,9 +742,9 @@ public:
                 if (k.empty()) continue;
                 GameProfile gp;
                 gp.use_custom = kv.second.get_bool("use_custom", false);
-                gp.saturation = clampf((float)kv.second.get_num("saturation", cfg_.saturation), 1.0f, 2.2f);
-                gp.contrast   = clampf((float)kv.second.get_num("contrast", cfg_.contrast), 0.8f, 1.5f);
-                gp.brightness = clampf((float)kv.second.get_num("brightness", cfg_.brightness), -0.2f, 0.2f);
+                gp.saturation = clampf(static_cast<float>(kv.second.get_num("saturation", cfg_.saturation)), 1.0f, 2.2f);
+                gp.contrast   = clampf(static_cast<float>(kv.second.get_num("contrast", cfg_.contrast)), 0.8f, 1.5f);
+                gp.brightness = clampf(static_cast<float>(kv.second.get_num("brightness", cfg_.brightness)), -0.2f, 0.2f);
                 cfg_.profiles[k] = gp;
             }
         }
@@ -504,7 +758,7 @@ public:
         }
 
         cfg_.night_warmth_enabled = root.get_bool("night_warmth_enabled", false);
-        cfg_.night_warmth = clampf((float)root.get_num("night_warmth", 0.35), 0.0f, 1.0f);
+        cfg_.night_warmth = clampf(static_cast<float>(root.get_num("night_warmth", 0.35)), 0.0f, 1.0f);
 
         std::string hm = root.get_str("hud_mode", "always");
         cfg_.hud_mode = (hm == "in_game" || hm == "off") ? hm : "always";
@@ -514,7 +768,7 @@ public:
             hp == "bottom_left" || hp == "bottom_center" || hp == "bottom_right") {
             cfg_.hud_position = hp;
         }
-        cfg_.hud_opacity = clampf((float)root.get_num("hud_opacity", 0.92), 0.40f, 1.0f);
+        cfg_.hud_opacity = clampf(static_cast<float>(root.get_num("hud_opacity", 0.92)), 0.40f, 1.0f);
 
         auto it_hi = root.obj.find("hud_items");
         if (it_hi != root.obj.end() && it_hi->second.is_obj()) {
@@ -530,11 +784,26 @@ public:
             cfg_.hud_items.ram       = ho.get_bool("ram", false);
         }
 
+        auto it_xh = root.obj.find("crosshair");
+        if (it_xh != root.obj.end() && it_xh->second.is_obj()) {
+            const auto& xo = it_xh->second;
+            cfg_.crosshair.enabled = xo.get_bool("enabled", false);
+            cfg_.crosshair.only_in_game = xo.get_bool("only_in_game", false);
+            std::string xs = xo.get_str("style", "cross");
+            if (xs == "cross" || xs == "dot" || xs == "t_cross" || xs == "circle_dot") cfg_.crosshair.style = xs;
+            cfg_.crosshair.color_hex = sanitize_hex_color(xo.get_str("color_hex", "#00F5A0"));
+            cfg_.crosshair.size = static_cast<int>(clampf(static_cast<float>(xo.get_num("size", 8)), 2.0f, 24.0f));
+            cfg_.crosshair.thickness = static_cast<int>(clampf(static_cast<float>(xo.get_num("thickness", 2)), 1.0f, 6.0f));
+            cfg_.crosshair.gap = static_cast<int>(clampf(static_cast<float>(xo.get_num("gap", 3)), 0.0f, 16.0f));
+            cfg_.crosshair.center_dot = xo.get_bool("center_dot", true);
+            cfg_.crosshair.outline = xo.get_bool("outline", true);
+        }
+
         cfg_.screenshot_watermark = root.get_bool("screenshot_watermark", true);
         cfg_.screenshot_clipboard = root.get_bool("screenshot_clipboard", true);
         cfg_.thermal_alert_enabled = root.get_bool("thermal_alert_enabled", true);
-        cfg_.gpu_temp_limit_c = clampf((float)root.get_num("gpu_temp_limit_c", 85.0), 60.0f, 105.0f);
-        cfg_.cpu_temp_limit_c = clampf((float)root.get_num("cpu_temp_limit_c", 92.0), 60.0f, 110.0f);
+        cfg_.gpu_temp_limit_c = clampf(static_cast<float>(root.get_num("gpu_temp_limit_c", 85.0)), 60.0f, 105.0f);
+        cfg_.cpu_temp_limit_c = clampf(static_cast<float>(root.get_num("cpu_temp_limit_c", 92.0)), 60.0f, 110.0f);
 
         cfg_.hotkeys_enabled = root.get_bool("hotkeys_enabled", true);
         auto it_hk = root.obj.find("hotkeys");
@@ -548,10 +817,14 @@ public:
         }
 
         cfg_.auto_check_updates = root.get_bool("auto_check_updates", true);
-        std::string repo = trim_str(root.get_str("github_repo", DEFAULT_GITHUB_REPO));
-        if (repo.find('/') != std::string::npos) cfg_.github_repo = repo;
+        cfg_.github_repo = DEFAULT_GITHUB_REPO;
         cfg_.start_with_windows = root.get_bool("start_with_windows", false);
-        cfg_.poll_interval_ms = (int)clampf((float)root.get_num("poll_interval_ms", 400), 100.0f, 5000.0f);
+        cfg_.poll_interval_ms = static_cast<int>(clampf(static_cast<float>(root.get_num("poll_interval_ms", 400)), 100.0f, 5000.0f));
+        cfg_.pro_etw_telemetry = root.get_bool("pro_etw_telemetry", false);
+        cfg_.auto_boost_hz = root.get_bool("auto_boost_hz", false);
+        cfg_.target_game_hz = static_cast<int>(clampf(static_cast<float>(root.get_num("target_game_hz", 0)), 0.0f, 540.0f));
+        cfg_.auto_power_plan = root.get_bool("auto_power_plan", false);
+        cfg_.deep_link_enabled = root.get_bool("deep_link_enabled", true);
     }
 
     bool save() {
@@ -561,95 +834,110 @@ public:
 
 private:
     mutable std::mutex mu_;
+    std::wstring storage_dir_;
     std::wstring path_;
+    bool is_portable_ = false;
     AppConfig cfg_;
 
-    static std::string fmt_f(float v) {
-        char b[32];
-        std::snprintf(b, sizeof(b), "%.2f", v);
-        return b;
-    }
-
     static std::string serialize(const AppConfig& c) {
-        std::ostringstream o;
-        o << "{\n";
-        o << "  \"app_name\": \"Game++\",\n";
-        o << "  \"version\": \"" << APP_VERSION << "\",\n";
-        o << "  \"author\": \"NgNamm\",\n";
-        o << "  \"language\": \"" << json_escape(c.language) << "\",\n";
-        o << "  \"theme\": \"" << json_escape(c.theme) << "\",\n";
-        o << "  \"color_backend\": \"" << json_escape(c.color_backend) << "\",\n";
-        o << "  \"saturation\": " << fmt_f(c.saturation) << ",\n";
-        o << "  \"contrast\": " << fmt_f(c.contrast) << ",\n";
-        o << "  \"brightness\": " << fmt_f(c.brightness) << ",\n";
+        JsonBuilder jb(1536);
+        jb.ch('{');
+        jb.kv_str("app_name", "Game++");
+        jb.kv_str("version", APP_VERSION);
+        jb.kv_str("author", "NgNamm");
+        jb.kv_str("language", c.language);
+        jb.kv_str("theme", c.theme);
+        jb.kv_str("color_backend", c.color_backend);
+        jb.kv_float("saturation", c.saturation);
+        jb.kv_float("contrast", c.contrast);
+        jb.kv_float("brightness", c.brightness);
 
-        o << "  \"whitelist\": [\n";
+        jb.key("whitelist");
+        jb.ch('[');
         for (size_t i = 0; i < c.whitelist.size(); ++i) {
-            o << "    \"" << json_escape(c.whitelist[i]) << "\"" << (i + 1 < c.whitelist.size() ? "," : "") << "\n";
+            jb.comma_if(i > 0);
+            jb.ch('"'); jb.raw(json_escape(c.whitelist[i])); jb.ch('"');
         }
-        o << "  ],\n";
+        jb.raw("],");
 
-        o << "  \"profiles\": {\n";
+        jb.key("profiles");
+        jb.ch('{');
         size_t pi = 0;
         for (const auto& kv : c.profiles) {
-            o << "    \"" << json_escape(kv.first) << "\": { "
-              << "\"use_custom\": " << (kv.second.use_custom ? "true" : "false") << ", "
-              << "\"saturation\": " << fmt_f(kv.second.saturation) << ", "
-              << "\"contrast\": " << fmt_f(kv.second.contrast) << ", "
-              << "\"brightness\": " << fmt_f(kv.second.brightness) << " }"
-              << (++pi < c.profiles.size() ? "," : "") << "\n";
+            jb.comma_if(pi++ > 0);
+            jb.key(kv.first);
+            jb.ch('{');
+            jb.kv_bool("use_custom", kv.second.use_custom);
+            jb.kv_float("saturation", kv.second.saturation);
+            jb.kv_float("contrast", kv.second.contrast);
+            jb.kv_float("brightness", kv.second.brightness, 2, false);
+            jb.ch('}');
         }
-        o << "  },\n";
+        jb.raw("},");
 
-        o << "  \"night_warmth_enabled\": " << (c.night_warmth_enabled ? "true" : "false") << ",\n";
-        o << "  \"night_warmth\": " << fmt_f(c.night_warmth) << ",\n";
-        o << "  \"hud_mode\": \"" << json_escape(c.hud_mode) << "\",\n";
-        o << "  \"hud_position\": \"" << json_escape(c.hud_position) << "\",\n";
-        o << "  \"hud_opacity\": " << fmt_f(c.hud_opacity) << ",\n";
+        jb.kv_bool("night_warmth_enabled", c.night_warmth_enabled);
+        jb.kv_float("night_warmth", c.night_warmth);
+        jb.kv_str("hud_mode", c.hud_mode);
+        jb.kv_str("hud_position", c.hud_position);
+        jb.kv_float("hud_opacity", c.hud_opacity);
 
-        o << "  \"hud_items\": {\n"
-          << "    \"brand\": " << (c.hud_items.brand ? "true" : "false") << ",\n"
-          << "    \"fps\": " << (c.hud_items.fps ? "true" : "false") << ",\n"
-          << "    \"fps_low\": " << (c.hud_items.fps_low ? "true" : "false") << ",\n"
-          << "    \"frametime\": " << (c.hud_items.frametime ? "true" : "false") << ",\n"
-          << "    \"cpu_temp\": " << (c.hud_items.cpu_temp ? "true" : "false") << ",\n"
-          << "    \"cpu_load\": " << (c.hud_items.cpu_load ? "true" : "false") << ",\n"
-          << "    \"gpu_temp\": " << (c.hud_items.gpu_temp ? "true" : "false") << ",\n"
-          << "    \"gpu_load\": " << (c.hud_items.gpu_load ? "true" : "false") << ",\n"
-          << "    \"ram\": " << (c.hud_items.ram ? "true" : "false") << "\n"
-          << "  },\n";
+        jb.key("hud_items");
+        jb.ch('{');
+        jb.kv_bool("brand", c.hud_items.brand);
+        jb.kv_bool("fps", c.hud_items.fps);
+        jb.kv_bool("fps_low", c.hud_items.fps_low);
+        jb.kv_bool("frametime", c.hud_items.frametime);
+        jb.kv_bool("cpu_temp", c.hud_items.cpu_temp);
+        jb.kv_bool("cpu_load", c.hud_items.cpu_load);
+        jb.kv_bool("gpu_temp", c.hud_items.gpu_temp);
+        jb.kv_bool("gpu_load", c.hud_items.gpu_load);
+        jb.kv_bool("ram", c.hud_items.ram, false);
+        jb.raw("},");
 
-        o << "  \"screenshot_watermark\": " << (c.screenshot_watermark ? "true" : "false") << ",\n";
-        o << "  \"screenshot_clipboard\": " << (c.screenshot_clipboard ? "true" : "false") << ",\n";
-        o << "  \"thermal_alert_enabled\": " << (c.thermal_alert_enabled ? "true" : "false") << ",\n";
-        o << "  \"gpu_temp_limit_c\": " << fmt_f(c.gpu_temp_limit_c) << ",\n";
-        o << "  \"cpu_temp_limit_c\": " << fmt_f(c.cpu_temp_limit_c) << ",\n";
-        o << "  \"hotkeys_enabled\": " << (c.hotkeys_enabled ? "true" : "false") << ",\n";
+        jb.key("crosshair");
+        jb.ch('{');
+        jb.kv_bool("enabled", c.crosshair.enabled);
+        jb.kv_bool("only_in_game", c.crosshair.only_in_game);
+        jb.kv_str("style", c.crosshair.style);
+        jb.kv_str("color_hex", c.crosshair.color_hex);
+        jb.kv_int("size", c.crosshair.size);
+        jb.kv_int("thickness", c.crosshair.thickness);
+        jb.kv_int("gap", c.crosshair.gap);
+        jb.kv_bool("center_dot", c.crosshair.center_dot);
+        jb.kv_bool("outline", c.crosshair.outline, false);
+        jb.raw("},");
 
-        o << "  \"hotkeys\": {\n";
+        jb.kv_bool("screenshot_watermark", c.screenshot_watermark);
+        jb.kv_bool("screenshot_clipboard", c.screenshot_clipboard);
+        jb.kv_bool("thermal_alert_enabled", c.thermal_alert_enabled);
+        jb.kv_float("gpu_temp_limit_c", c.gpu_temp_limit_c);
+        jb.kv_float("cpu_temp_limit_c", c.cpu_temp_limit_c);
+        jb.kv_bool("hotkeys_enabled", c.hotkeys_enabled);
+
+        jb.key("hotkeys");
+        jb.ch('{');
         size_t hi = 0;
         for (const auto& kv : c.hotkeys) {
-            o << "    \"" << json_escape(kv.first) << "\": \"" << json_escape(kv.second) << "\""
-              << (++hi < c.hotkeys.size() ? "," : "") << "\n";
+            jb.comma_if(hi++ > 0);
+            jb.kv_str(kv.first, kv.second, false);
         }
-        o << "  },\n";
+        jb.raw("},");
 
-        o << "  \"auto_check_updates\": " << (c.auto_check_updates ? "true" : "false") << ",\n";
-        o << "  \"github_repo\": \"" << json_escape(c.github_repo) << "\",\n";
-        o << "  \"start_with_windows\": " << (c.start_with_windows ? "true" : "false") << ",\n";
-        o << "  \"poll_interval_ms\": " << c.poll_interval_ms << "\n";
-        o << "}\n";
-        return o.str();
+        jb.kv_bool("auto_check_updates", c.auto_check_updates);
+        jb.kv_str("github_repo", c.github_repo);
+        jb.kv_bool("start_with_windows", c.start_with_windows);
+        jb.kv_int("poll_interval_ms", c.poll_interval_ms);
+        jb.kv_bool("pro_etw_telemetry", c.pro_etw_telemetry);
+        jb.kv_bool("auto_boost_hz", c.auto_boost_hz);
+        jb.kv_int("target_game_hz", c.target_game_hz);
+        jb.kv_bool("auto_power_plan", c.auto_power_plan);
+        jb.kv_bool("deep_link_enabled", c.deep_link_enabled, false);
+        jb.ch('}');
+        return jb.take();
     }
 
     bool write_unlocked() {
-        std::wstring tmp = path_ + L".tmp";
-        std::ofstream ofs(tmp.c_str(), std::ios::binary | std::ios::trunc);
-        if (!ofs) return false;
-        std::string data = serialize(cfg_);
-        ofs.write(data.data(), (std::streamsize)data.size());
-        ofs.close();
-        return MoveFileExW(tmp.c_str(), path_.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
+        return write_file_atomic(path_, serialize(cfg_));
     }
 };
 

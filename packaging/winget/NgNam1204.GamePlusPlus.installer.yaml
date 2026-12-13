@@ -1,0 +1,15 @@
+# Created for WinGet Community Repository (winget-pkgs)
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+
+PackageIdentifier: NgNam1204.GamePlusPlus
+PackageVersion: 4.0.0
+InstallerType: portable
+Commands:
+  - Game++
+ReleaseDate: 2026-12-13
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/NgNam1204/GamePlusPlus/releases/download/v4.0.0/Game++.exe
+    InstallerSha256: REPLACE_WITH_RELEASE_SHA256_FROM_SHA256SUMS_TXT
+ManifestType: installer
+ManifestVersion: 1.6.0

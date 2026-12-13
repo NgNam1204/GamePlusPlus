@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Game++ — Pro Gaming Color Vibrance, HUD &amp; FPS Suite | By NgNamm</title>
-  <meta name="description" content="Game++ (By NgNamm) — Tối ưu màu sắc Digital Vibrance 0% giảm FPS cho PC &amp; Laptop Gaming, thanh HUD FPS/Nhiệt độ xuyên chuột và hệ sinh thái chia sẻ mã màu GPP-Code. An toàn 100% với Riot Vanguard." />
-  <meta property="og:title" content="Game++ — Pro Gaming Display, HUD &amp; FPS Suite (By NgNamm)" />
-  <meta property="og:description" content="0% FPS Drop Windows DWM Color Vibrance • Click-Through Esports HUD • WDDM Kernel FPS &amp; Thermal Telemetry. Free &amp; Open-Source." />
+  <title>Game++ v4.0 — Pro Gaming Color Vibrance, HUD &amp; FPS Suite | By NgNamm</title>
+  <meta name="description" content="Game++ v4.0 Native C++20 (By NgNamm) — Tối ưu màu sắc Digital Vibrance 0% giảm FPS (DWM 5x5 + NVAPI / AMD ADLX / Intel IGCL), thanh HUD xuyên chuột, Static Crosshair, Deep Link gamepp:// và hệ sinh thái GPP-Code. An toàn 100% với Riot Vanguard." />
+  <meta property="og:title" content="Game++ v4.0 — Pro Gaming Display, HUD &amp; FPS Suite (By NgNamm)" />
+  <meta property="og:description" content="0% FPS Drop Windows DWM 5×5 + NVAPI/ADLX/IGCL Vibrance • Click-Through Esports HUD &amp; Crosshair • WDDM/ETW FPS Telemetry. Free &amp; Open-Source." />
   <meta property="og:image" content="https://raw.githubusercontent.com/NgNam1204/GamePlusPlus/main/assets/banner.png" />
   <link rel="icon" type="image/png" href="logo.png" />
 
@@ -18,10 +18,10 @@
     :root {
       --bg-deep: #06080d;
       --bg-surface: #0d121c;
-      --bg-card: rgba(18, 25, 38, 0.78);
+      --bg-card: rgba(18, 25, 38, 0.80);
       --bg-card-solid: #121926;
-      --border: rgba(56, 74, 108, 0.42);
-      --border-glow: rgba(0, 212, 255, 0.48);
+      --border: rgba(56, 74, 108, 0.44);
+      --border-glow: rgba(0, 212, 255, 0.50);
       --cyan: #00d4ff;
       --emerald: #00f5a0;
       --crimson: #ff4655;
@@ -32,11 +32,7 @@
       --text-muted: #64748b;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -53,571 +49,321 @@
       background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
     }
 
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 
     /* NAVBAR */
     .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      background: rgba(6, 8, 13, 0.82);
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      background: rgba(6, 8, 13, 0.84);
       border-bottom: 1px solid var(--border);
     }
-
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 70px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: var(--text-main);
-    }
-
-    .brand img {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      box-shadow: 0 0 18px rgba(0, 212, 255, 0.35);
-    }
-
-    .brand-title {
-      font-family: 'Rajdhani', sans-serif;
-      font-size: 1.65rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      line-height: 1;
-    }
-
-    .brand-credit {
-      font-size: 0.72rem;
-      color: var(--cyan);
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 26px;
-    }
-
-    .nav-links a {
-      color: var(--text-sub);
-      text-decoration: none;
-      font-size: 0.92rem;
-      font-weight: 600;
-      transition: color 0.2s;
-    }
-
-    .nav-links a:hover {
-      color: var(--cyan);
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 70px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-main); }
+    .brand img { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 0 18px rgba(0, 212, 255, 0.35); }
+    .brand-title { font-family: 'Rajdhani', sans-serif; font-size: 1.65rem; font-weight: 700; letter-spacing: 0.5px; line-height: 1; }
+    .brand-credit { font-size: 0.72rem; color: var(--cyan); font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; }
+    .nav-links { display: flex; align-items: center; gap: 22px; }
+    .nav-links a { color: var(--text-sub); text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
     .lang-btn {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 7px 13px;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s;
+      background: rgba(255, 255, 255, 0.06); color: var(--text-main);
+      border: 1px solid var(--border); padding: 7px 13px; border-radius: 8px;
+      font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: all 0.2s;
     }
-
-    .lang-btn:hover {
-      border-color: var(--cyan);
-      color: var(--cyan);
-    }
-
+    .lang-btn:hover { border-color: var(--cyan); color: var(--cyan); }
     .nav-dl-btn {
-      background: linear-gradient(135deg, var(--cyan), #0099ff);
-      color: #040810;
-      text-decoration: none;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 0.86rem;
-      font-weight: 800;
-      transition: transform 0.18s, box-shadow 0.18s;
+      background: linear-gradient(135deg, var(--cyan), #0099ff); color: #040810;
+      text-decoration: none; padding: 8px 16px; border-radius: 8px;
+      font-size: 0.86rem; font-weight: 800; transition: transform 0.18s, box-shadow 0.18s;
       box-shadow: 0 0 20px rgba(0, 212, 255, 0.28);
     }
-
-    .nav-dl-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 0 26px rgba(0, 212, 255, 0.5);
-    }
+    .nav-dl-btn:hover { transform: translateY(-1px); box-shadow: 0 0 26px rgba(0, 212, 255, 0.5); }
 
     /* HERO */
-    .hero {
-      padding: 74px 0 56px;
-      text-align: center;
-    }
-
+    .hero { padding: 64px 0 42px; text-align: center; }
     .pill-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 16px;
-      border-radius: 999px;
-      background: rgba(0, 212, 255, 0.09);
-      border: 1px solid rgba(0, 212, 255, 0.34);
-      color: var(--cyan);
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 22px;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 16px; border-radius: 999px;
+      background: rgba(0, 212, 255, 0.09); border: 1px solid rgba(0, 212, 255, 0.34);
+      color: var(--cyan); font-size: 0.82rem; font-weight: 700; margin-bottom: 20px;
     }
-
-    .pill-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 10px var(--emerald);
-    }
-
+    .pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); display: inline-block; }
     .hero h1 {
-      font-size: clamp(2.35rem, 5.2vw, 4.1rem);
-      font-weight: 800;
-      line-height: 1.13;
-      letter-spacing: -0.02em;
-      max-width: 920px;
-      margin: 0 auto 20px;
+      font-size: clamp(2.25rem, 5vw, 3.95rem); font-weight: 800; line-height: 1.13;
+      letter-spacing: -0.02em; max-width: 920px; margin: 0 auto 18px;
     }
-
     .gradient-text {
       background: linear-gradient(95deg, #00f5a0 0%, #00d4ff 48%, #ff4655 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
+    .hero-sub { color: var(--text-sub); font-size: clamp(0.98rem, 1.7vw, 1.12rem); max-width: 760px; margin: 0 auto 28px; }
 
-    .hero-sub {
-      color: var(--text-sub);
-      font-size: clamp(1rem, 1.8vw, 1.16rem);
-      max-width: 740px;
-      margin: 0 auto 34px;
-    }
-
-    .cta-group {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 16px;
-      margin-bottom: 22px;
-    }
-
+    .cta-group { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 18px; }
     .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
+      display: inline-flex; align-items: center; gap: 10px;
       background: linear-gradient(135deg, var(--emerald) 0%, var(--cyan) 100%);
-      color: #040810;
-      text-decoration: none;
-      padding: 16px 32px;
-      border-radius: 12px;
-      font-size: 1.08rem;
-      font-weight: 800;
-      box-shadow: 0 10px 35px rgba(0, 229, 255, 0.35);
-      transition: transform 0.2s, box-shadow 0.2s;
+      color: #040810; text-decoration: none; padding: 15px 30px; border-radius: 12px;
+      font-size: 1.04rem; font-weight: 800; box-shadow: 0 10px 35px rgba(0, 229, 255, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s; border: none; cursor: pointer;
     }
-
-    .btn-primary:hover {
-      transform: translateY(-2px) scale(1.01);
-      box-shadow: 0 14px 44px rgba(0, 245, 160, 0.48);
-    }
-
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 44px rgba(0, 245, 160, 0.48); }
     .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--bg-card);
-      color: var(--text-main);
-      text-decoration: none;
-      padding: 16px 26px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      font-size: 1.02rem;
-      font-weight: 700;
-      transition: all 0.2s;
+      display: inline-flex; align-items: center; gap: 9px;
+      background: var(--bg-card); color: var(--text-main); text-decoration: none;
+      padding: 15px 22px; border-radius: 12px; border: 1px solid var(--border);
+      font-size: 0.98rem; font-weight: 700; transition: all 0.2s;
     }
+    .btn-secondary:hover { border-color: var(--cyan); background: rgba(0, 212, 255, 0.08); }
 
-    .btn-secondary:hover {
-      border-color: var(--cyan);
-      background: rgba(0, 212, 255, 0.08);
+    /* Live GitHub Release & Security Verification Bar */
+    .release-bar {
+      max-width: 880px; margin: 0 auto 20px;
+      background: rgba(13, 18, 28, 0.88); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 18px;
+      display: flex; flex-direction: column; gap: 10px; text-align: left;
     }
+    .release-meta {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 0.82rem; color: var(--text-sub);
+    }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .meta-pill {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-main);
+    }
+    .meta-pill strong { color: var(--emerald); }
+    .verify-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      background: #080b12; border: 1px solid rgba(56, 74, 108, 0.5); border-radius: 10px; padding: 8px 12px;
+    }
+    .verify-label { font-size: 0.72rem; font-weight: 800; color: var(--cyan); letter-spacing: 0.5px; text-transform: uppercase; }
+    .verify-hash {
+      flex: 1; min-width: 200px; font-family: 'JetBrains Mono', monospace; font-size: 0.74rem;
+      color: var(--text-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .vt-link {
+      display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
+      background: rgba(0, 245, 160, 0.12); border: 1px solid rgba(0, 245, 160, 0.38);
+      color: var(--emerald); padding: 5px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;
+    }
+    .vt-link:hover { background: rgba(0, 245, 160, 0.22); }
+    .pkg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--text-muted); }
+    .pkg-cmd {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #cbd5e1;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      padding: 4px 9px; border-radius: 6px; cursor: pointer;
+    }
+    .pkg-cmd:hover { border-color: var(--cyan); color: var(--cyan); }
 
     .trust-badges {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 22px;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      font-weight: 600;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 18px;
+      color: var(--text-muted); font-size: 0.84rem; font-weight: 600;
     }
 
-    .trust-badges span {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* INTERACTIVE LIVE SIMULATOR */
-    .sim-section {
-      padding: 28px 0 72px;
-    }
-
+    /* INTERACTIVE LIVE SIMULATOR + BEFORE/AFTER SPLIT SLIDER */
+    .sim-section { padding: 20px 0 64px; }
     .sim-shell {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 22px;
       box-shadow: 0 25px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 24px;
+      display: grid; grid-template-columns: 1.48fr 1fr; gap: 22px;
     }
-
+    .viewport-wrap { display: flex; flex-direction: column; gap: 10px; }
     .viewport {
-      position: relative;
-      border-radius: 14px;
-      overflow: hidden;
-      min-height: 390px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: #0b0f17;
-      user-select: none;
+      position: relative; border-radius: 14px; overflow: hidden; min-height: 410px;
+      border: 1px solid rgba(255, 255, 255, 0.12); background: #0b0f17; user-select: none; touch-action: none;
     }
-
-    .game-scene {
-      position: absolute;
-      inset: 0;
+    .scene-layer {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(180deg, #1b2c48 0%, #243752 38%, #2e2924 40%, #1d1a18 100%);
+    }
+    .scene-layer.after-layer {
       filter: url(#dwmColorMatrix);
-      background:
-        radial-gradient(circle at 72% 28%, rgba(255, 166, 77, 0.34), transparent 36%),
-        linear-gradient(180deg, #1b2c48 0%, #243752 38%, #2e2924 40%, #1d1a18 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      clip-path: inset(0 0 0 50%);
     }
+    .scene-art, .custom-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .custom-photo { display: none; }
 
-    /* Tactical FPS Mock Geometry so Saturation/Contrast/Brightness pop vividly */
-    .scene-art {
-      width: 100%;
-      height: 100%;
+    /* Draggable Split Divider */
+    .split-line {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+      background: linear-gradient(180deg, var(--cyan), var(--emerald));
+      z-index: 12; pointer-events: none; box-shadow: 0 0 12px rgba(0, 212, 255, 0.8);
     }
+    .split-knob {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(6, 10, 18, 0.92); border: 2px solid var(--cyan);
+      color: #fff; font-size: 0.78rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      cursor: ew-resize; z-index: 14; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+    }
+    .split-tag {
+      position: absolute; bottom: 12px; z-index: 11;
+      background: rgba(8, 11, 18, 0.84); border: 1px solid rgba(255,255,255,0.16);
+      padding: 4px 10px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700;
+      pointer-events: none;
+    }
+    .split-tag.left { left: 12px; color: #cbd5e1; }
+    .split-tag.right { right: 12px; color: var(--emerald); border-color: rgba(0, 245, 160, 0.4); }
+
+    .viewport-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .upload-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(0, 212, 255, 0.12); color: var(--cyan);
+      border: 1px solid rgba(0, 212, 255, 0.4); padding: 7px 13px; border-radius: 8px;
+      font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    }
+    .upload-btn:hover { background: rgba(0, 212, 255, 0.22); }
+    .upload-note { font-size: 0.76rem; color: var(--text-muted); }
 
     /* Simulated Click-through Cyber Pill HUD inside viewport */
     .demo-hud {
-      position: absolute;
-      z-index: 10;
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      padding: 6px 16px;
-      border-radius: 999px;
-      background: rgba(11, 14, 20, 0.92);
-      border: 1px solid var(--emerald);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), inset 0 1px 0 var(--emerald);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      font-weight: 700;
-      white-space: nowrap;
-      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
+      position: absolute; z-index: 13; display: inline-flex; align-items: center; gap: 11px;
+      padding: 6px 14px; border-radius: 999px; background: rgba(11, 14, 20, 0.92);
+      border: 1px solid var(--emerald); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; font-weight: 700;
+      white-space: nowrap; transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none;
     }
-
     .demo-hud.top_center { top: 12px; left: 50%; transform: translateX(-50%); }
     .demo-hud.top_left { top: 12px; left: 14px; transform: none; }
     .demo-hud.top_right { top: 12px; right: 14px; transform: none; }
-    .demo-hud.bottom_center { bottom: 14px; left: 50%; transform: translateX(-50%); }
-
+    .demo-hud.bottom_left { bottom: 42px; left: 14px; transform: none; }
+    .demo-hud.bottom_center { bottom: 42px; left: 50%; transform: translateX(-50%); }
+    .demo-hud.bottom_right { bottom: 42px; right: 14px; transform: none; }
     .hud-sep { color: #2b3548; }
     .hud-brand { color: #fff; font-family: 'Be Vietnam Pro', sans-serif; display: inline-flex; align-items: center; gap: 6px; }
     .hud-fps { color: var(--emerald); }
     .hud-temp { color: #e2e8f0; }
 
-    .scene-badge {
-      position: absolute;
-      bottom: 12px;
-      right: 14px;
-      z-index: 9;
-      background: rgba(8, 11, 18, 0.82);
-      border: 1px solid rgba(0, 212, 255, 0.35);
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      color: var(--cyan);
-    }
-
     /* Controls Panel */
-    .sim-controls {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .ctrl-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .ctrl-header h3 {
-      font-size: 1.05rem;
-      font-weight: 800;
-    }
-
-    .preset-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
-
+    .sim-controls { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .ctrl-header { display: flex; justify-content: space-between; align-items: center; }
+    .ctrl-header h3 { font-size: 1.02rem; font-weight: 800; }
+    .preset-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
-      background: var(--bg-card-solid);
-      color: var(--text-sub);
-      border: 1px solid var(--border);
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s;
+      background: var(--bg-card-solid); color: var(--text-sub); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer; transition: all 0.18s;
     }
-
-    .chip:hover, .chip.active {
-      background: rgba(0, 212, 255, 0.14);
-      color: var(--cyan);
-      border-color: var(--cyan);
-    }
-
-    .slider-group {
-      background: rgba(10, 14, 22, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-
-    .slider-row {
-      margin-bottom: 10px;
-    }
+    .chip:hover, .chip.active { background: rgba(0, 212, 255, 0.14); color: var(--cyan); border-color: var(--cyan); }
+    .slider-group { background: rgba(10, 14, 22, 0.65); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; }
+    .slider-row { margin-bottom: 8px; }
     .slider-row:last-child { margin-bottom: 0; }
+    .slider-top { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 3px; }
+    .slider-val { font-family: 'JetBrains Mono', monospace; color: var(--cyan); }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+    .pos-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 
-    .slider-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 4px;
+    .code-paste-row {
+      display: flex; gap: 6px; align-items: center;
+      background: #080b12; border: 1px solid var(--border); padding: 6px 8px; border-radius: 10px;
     }
-
-    .slider-val {
-      font-family: 'JetBrains Mono', monospace;
-      color: var(--cyan);
+    .code-input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--emerald); font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700; min-width: 0;
     }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--cyan);
-      cursor: pointer;
-    }
-
-    .pos-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-
-    .code-box {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      background: #080b12;
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      border-radius: 10px;
-    }
-
-    .code-box code {
-      flex: 1;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      color: var(--emerald);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
+    .code-actions { display: flex; flex-wrap: wrap; gap: 6px; }
     .copy-btn {
-      background: var(--indigo);
-      color: #fff;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: opacity 0.2s;
+      background: var(--indigo); color: #fff; border: none; padding: 6px 11px; border-radius: 7px;
+      font-size: 0.76rem; font-weight: 700; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 5px; transition: opacity 0.2s;
     }
     .copy-btn:hover { opacity: 0.9; }
+    .copy-btn.deep { background: linear-gradient(135deg, var(--emerald), var(--cyan)); color: #040810; font-weight: 800; }
+    .copy-btn.ghost { background: rgba(255,255,255,0.08); color: var(--text-main); border: 1px solid var(--border); }
+
+    /* SECTIONS */
+    .section { padding: 60px 0; }
+    .section-head { text-align: center; margin-bottom: 38px; }
+    .section-head h2 { font-size: clamp(1.7rem, 3.1vw, 2.4rem); font-weight: 800; margin-bottom: 10px; }
+    .section-head p { color: var(--text-sub); max-width: 680px; margin: 0 auto; }
+
+    /* UI SHOWCASE (DARK / LIGHT + IN-GAME HUD) */
+    .showcase-tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 22px; }
+    .showcase-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: stretch; }
+    .ui-mock {
+      border-radius: 16px; border: 1px solid var(--border); overflow: hidden;
+      background: #0b111e; color: #f8fafc; box-shadow: 0 22px 55px rgba(0,0,0,0.55); transition: all 0.25s;
+    }
+    .ui-mock.light { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
+    .ui-mock-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px; border-bottom: 1px solid rgba(148,163,184,0.2);
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .ui-mock-body { display: grid; grid-template-columns: 145px 1fr; min-height: 255px; }
+    .ui-mock-nav { padding: 12px; border-right: 1px solid rgba(148,163,184,0.18); display: flex; flex-direction: column; gap: 6px; font-size: 0.76rem; }
+    .ui-nav-pill { padding: 7px 10px; border-radius: 8px; opacity: 0.75; }
+    .ui-nav-pill.active { background: rgba(99, 102, 241, 0.22); color: #818cf8; opacity: 1; font-weight: 800; }
+    .ui-mock.light .ui-nav-pill.active { background: #e0e7ff; color: #4338ca; }
+    .ui-mock-main { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .ui-stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .ui-stat {
+      padding: 10px; border-radius: 10px; background: rgba(148,163,184,0.1);
+      border: 1px solid rgba(148,163,184,0.18); font-size: 0.72rem;
+    }
+    .ui-stat strong { display: block; font-size: 1.05rem; font-family: 'JetBrains Mono', monospace; color: var(--emerald); margin-top: 2px; }
+    .ui-mock.light .ui-stat strong { color: #059669; }
+    .ui-bars { display: flex; flex-direction: column; gap: 8px; font-size: 0.74rem; }
+    .ui-bar-track { height: 7px; border-radius: 999px; background: rgba(148,163,184,0.22); overflow: hidden; margin-top: 3px; }
+    .ui-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6366f1, #00d4ff); }
+
+    /* BENCHMARK TABLE */
+    .bench-wrap {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; overflow-x: auto;
+    }
+    .bench-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .bench-table th, .bench-table td {
+      padding: 14px 16px; text-align: left; border-bottom: 1px solid rgba(56, 74, 108, 0.35);
+    }
+    .bench-table th { background: rgba(10, 15, 26, 0.8); color: var(--cyan); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .bench-table tr:last-child td { border-bottom: none; }
+    .bench-good { color: var(--emerald); font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+    .bench-warn { color: var(--amber); font-family: 'JetBrains Mono', monospace; }
 
     /* FEATURES BENTO GRID */
-    .section {
-      padding: 68px 0;
-    }
-
-    .section-head {
-      text-align: center;
-      margin-bottom: 44px;
-    }
-
-    .section-head h2 {
-      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-
-    .section-head p {
-      color: var(--text-sub);
-      max-width: 650px;
-      margin: 0 auto;
-    }
-
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-
+    .bento-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
     .bento-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 26px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
       transition: transform 0.22s, border-color 0.22s;
     }
-
-    .bento-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--border-glow);
-    }
-
+    .bento-card:hover { transform: translateY(-4px); border-color: var(--border-glow); }
     .bento-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.35rem;
-      background: rgba(0, 212, 255, 0.1);
-      border: 1px solid rgba(0, 212, 255, 0.28);
-      margin-bottom: 16px;
+      width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; background: rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.28); margin-bottom: 14px;
     }
+    .bento-card h3 { font-size: 1.06rem; font-weight: 800; margin-bottom: 8px; }
+    .bento-card p { color: var(--text-sub); font-size: 0.9rem; }
 
-    .bento-card h3 {
-      font-size: 1.12rem;
-      font-weight: 800;
-      margin-bottom: 8px;
-    }
-
-    .bento-card p {
-      color: var(--text-sub);
-      font-size: 0.92rem;
-    }
-
-    /* PRESET CODES TABLE */
-    .preset-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-    }
-
+    /* PRESET CODES */
+    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
     .preset-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-
-    .preset-info h4 {
-      font-size: 0.98rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .preset-info span {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      color: var(--cyan);
-    }
+    .preset-info h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 4px; }
+    .preset-info span { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--cyan); }
+    .preset-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 
     /* ANTI-CHEAT BANNER */
     .safety-banner {
       background: linear-gradient(135deg, rgba(0, 245, 160, 0.08), rgba(0, 212, 255, 0.08));
-      border: 1px solid rgba(0, 245, 160, 0.32);
-      border-radius: 20px;
-      padding: 36px;
-      text-align: center;
+      border: 1px solid rgba(0, 245, 160, 0.32); border-radius: 20px; padding: 34px; text-align: center;
     }
+    .safety-banner h3 { font-size: 1.5rem; font-weight: 800; margin-bottom: 12px; }
+    .safety-banner p { color: var(--text-sub); max-width: 820px; margin: 0 auto 22px; font-size: 0.94rem; }
 
-    .safety-banner h3 {
-      font-size: 1.55rem;
-      font-weight: 800;
-      margin-bottom: 12px;
-    }
-
-    .safety-banner p {
-      color: var(--text-sub);
-      max-width: 780px;
-      margin: 0 auto 24px;
-    }
-
-    /* FOOTER */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 36px 0;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-
-    footer a {
-      color: var(--cyan);
-      text-decoration: none;
-      font-weight: 700;
-    }
+    footer { border-top: 1px solid var(--border); padding: 34px 0; text-align: center; color: var(--text-muted); font-size: 0.88rem; }
+    footer a { color: var(--cyan); text-decoration: none; font-weight: 700; }
 
     @media (max-width: 920px) {
-      .sim-shell { grid-template-columns: 1fr; }
-      .bento-grid { grid-template-columns: 1fr; }
-      .preset-grid { grid-template-columns: 1fr; }
+      .sim-shell, .bento-grid, .preset-grid, .showcase-grid { grid-template-columns: 1fr; }
       .nav-links { display: none; }
+      .ui-mock-body { grid-template-columns: 1fr; }
+      .ui-mock-nav { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid rgba(148,163,184,0.18); }
     }
   </style>
 </head>
@@ -646,6 +392,7 @@
 
       <nav class="nav-links">
         <a href="#simulator" data-i18n="nav_sim">Trải Nghiệm Thử</a>
+        <a href="#showcase" data-i18n="nav_ui">Giao Diện &amp; Đo Đạc</a>
         <a href="#features" data-i18n="nav_feat">Tính Năng</a>
         <a href="#presets" data-i18n="nav_presets">Kho Mã Màu</a>
         <a href="#safety" data-i18n="nav_safe">An Toàn Vanguard</a>
@@ -653,7 +400,7 @@
 
       <div class="nav-actions">
         <button class="lang-btn" id="langToggleBtn" onclick="toggleLang()">🌐 EN / VI</button>
-        <a class="nav-dl-btn" href="https://github.com/NgNam1204/GamePlusPlus/releases/latest/download/Game%2B%2B.exe" data-i18n="nav_dl">
+        <a class="nav-dl-btn" id="navDlLink" href="https://github.com/NgNam1204/GamePlusPlus/releases/latest/download/Game%2B%2B.exe" data-i18n="nav_dl">
           ⬇ Tải Game++.exe
         </a>
       </div>
@@ -665,7 +412,7 @@
     <div class="container">
       <div class="pill-tag">
         <span class="pill-dot"></span>
-        <span data-i18n="hero_badge">Phiên bản v4.0.0 Native C++20 • Siêu Nhẹ 1.56 MB (~2–4 MB RAM) • By NgNamm</span>
+        <span id="heroReleasePill" data-i18n="hero_badge">Phiên bản v4.0.0 Native C++20 • Siêu Nhẹ &lt;660 KB (~2–4 MB RAM) • By NgNamm</span>
       </div>
 
       <h1 data-i18n="hero_title">
@@ -673,13 +420,13 @@
       </h1>
 
       <p class="hero-sub" data-i18n="hero_sub">
-        Lõi C++20 gốc kết hợp Hybrid DWM 5×5 GPU Matrix &amp; NVAPI cho cả PC lẫn Laptop Gaming Optimus. Giao diện Sáng/Tối tương phản cao đồng bộ tuyệt đối, tự giải phóng RAM về ~2–4 MB khi đóng xuống khay hệ thống chiến Game!
+        Lõi C++20 gốc kết hợp Hybrid DWM 5×5 GPU Matrix + NVIDIA NVAPI / AMD ADLX / Intel IGCL cho cả PC lẫn Laptop Gaming Optimus. Kèm Static Crosshair, chụp ảnh AVX2 &lt;1ms, Deep Link 1-click từ web và tự giải phóng RAM về ~2–4 MB khi chiến game!
       </p>
 
       <div class="cta-group">
-        <a class="btn-primary" href="https://github.com/NgNam1204/GamePlusPlus/releases/latest/download/Game%2B%2B.exe">
+        <a class="btn-primary" id="heroDlLink" href="https://github.com/NgNam1204/GamePlusPlus/releases/latest/download/Game%2B%2B.exe">
           <span>⚡</span>
-          <span data-i18n="cta_download">Tải ngay Game++.exe (Windows 10/11)</span>
+          <span id="heroDlLabel" data-i18n="cta_download">Tải ngay Game++.exe (Windows 10/11 x64)</span>
         </a>
         <a class="btn-secondary" href="https://github.com/NgNam1204/GamePlusPlus" target="_blank" rel="noopener">
           <span>★</span>
@@ -687,88 +434,170 @@
         </a>
       </div>
 
+      <!-- GitHub Releases Live Telemetry + SHA-256 + VirusTotal + WinGet/Scoop -->
+      <div class="release-bar">
+        <div class="release-meta">
+          <div class="meta-pills">
+            <span class="meta-pill">Release: <strong id="metaVersion">v4.0.0</strong></span>
+            <span class="meta-pill">Binary: <strong id="metaSize">~658 KB</strong></span>
+            <span class="meta-pill">Downloads: <strong id="metaDownloads">Live GitHub API</strong></span>
+            <span class="meta-pill">Build: <strong>SLSA + Ed25519</strong></span>
+          </div>
+          <a id="metaReleaseLink" href="https://github.com/NgNam1204/GamePlusPlus/releases/latest" target="_blank" rel="noopener" style="color:var(--cyan);text-decoration:none;font-weight:700;">
+            Xem Release Notes →
+          </a>
+        </div>
+
+        <div class="verify-row">
+          <span class="verify-label">SHA-256</span>
+          <code class="verify-hash" id="sha256Display">E40D8138DA3370B9DD238FB2B450E3D029E198EE46619CF254AA0E8322560771</code>
+          <button class="copy-btn ghost" id="btnCopySha" onclick="copySha256()">Copy SHA-256</button>
+          <a class="vt-link" id="vtScanLink" href="https://www.virustotal.com/gui/file/E40D8138DA3370B9DD238FB2B450E3D029E198EE46619CF254AA0E8322560771" target="_blank" rel="noopener">
+            🛡️ Kiểm tra VirusTotal
+          </a>
+        </div>
+
+        <div class="pkg-row">
+          <span>Cài nhanh qua Package Manager:</span>
+          <code class="pkg-cmd" title="Click để copy" onclick="copyText('winget install NgNam1204.GamePlusPlus', this)">winget install NgNam1204.GamePlusPlus</code>
+          <code class="pkg-cmd" title="Click để copy" onclick="copyText('scoop install https://raw.githubusercontent.com/NgNam1204/GamePlusPlus/main/packaging/scoop/gameplusplus.json', this)">scoop install gameplusplus.json</code>
+        </div>
+      </div>
+
       <div class="trust-badges">
         <span data-i18n="trust_1">✓ 100% An toàn Riot Vanguard / FACEIT / VAC</span>
-        <span data-i18n="trust_2">✓ 100% C++20 Gốc (1.56 MB · ~2–4 MB RAM khi chơi)</span>
-        <span data-i18n="trust_3">✓ Đo FPS WDDM vượt trần Hz không cần quyền Admin</span>
+        <span data-i18n="trust_2">✓ Native C++20 (&lt;0.1% CPU · ~1.8–4.1 MB RAM khi chơi)</span>
+        <span data-i18n="trust_3">✓ Chống DLL Hijacking + Ed25519 Updater + 0 UPX</span>
       </div>
     </div>
   </section>
 
-  <!-- INTERACTIVE SIMULATOR -->
+  <!-- INTERACTIVE SIMULATOR WITH BEFORE-AFTER SPLIT SLIDER + CUSTOM IMAGE UPLOAD + DEEP LINK -->
   <section id="simulator" class="sim-section">
     <div class="container">
       <div class="sim-shell">
-        <!-- Interactive Tactical Scene -->
-        <div class="viewport">
-          <div id="demoHud" class="demo-hud top_center">
-            <span class="hud-brand"><span class="pill-dot"></span>GAME++</span>
-            <span class="hud-sep">│</span>
-            <span class="hud-fps">174 FPS</span>
-            <span class="hud-sep">│</span>
-            <span class="hud-temp">CPU 72°C · 38%</span>
-            <span class="hud-sep">│</span>
-            <span class="hud-temp">GPU 56°C · 44%</span>
+        <!-- Left: Interactive Before/After Viewport -->
+        <div class="viewport-wrap">
+          <div class="viewport" id="splitViewport">
+            <div id="demoHud" class="demo-hud top_center">
+              <span class="hud-brand"><span class="pill-dot"></span>GAME++</span>
+              <span class="hud-sep">│</span>
+              <span class="hud-fps">248 FPS</span>
+              <span class="hud-sep">│</span>
+              <span class="hud-temp">CPU 68°C · 34%</span>
+              <span class="hud-sep">│</span>
+              <span class="hud-temp">GPU 54°C · 42%</span>
+            </div>
+
+            <!-- BEFORE LAYER (Native 1.0x) -->
+            <div class="scene-layer before-layer">
+              <img id="beforePhoto" class="custom-photo" alt="Original Uploaded Preview" />
+              <svg id="beforeSvg" class="scene-art" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <linearGradient id="skyG1" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1a3a6c" />
+                    <stop offset="55%" stop-color="#3a6b9c" />
+                    <stop offset="100%" stop-color="#d48a58" />
+                  </linearGradient>
+                  <linearGradient id="wallL1" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#6e4b3a" />
+                    <stop offset="100%" stop-color="#9e6d52" />
+                  </linearGradient>
+                  <linearGradient id="wallD1" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#191d26" />
+                    <stop offset="100%" stop-color="#0d1017" />
+                  </linearGradient>
+                </defs>
+                <rect width="800" height="260" fill="url(#skyG1)" />
+                <rect y="260" width="800" height="190" fill="#3a332c" />
+                <polygon points="0,450 320,260 480,260 800,450" fill="#473f37" />
+                <polygon points="0,40 270,115 270,340 0,420" fill="url(#wallL1)" />
+                <polygon points="800,30 510,110 510,345 800,430" fill="url(#wallD1)" />
+                <rect x="545" y="165" width="95" height="155" fill="#12151e" stroke="#262c3a" stroke-width="2" />
+                <rect x="175" y="215" width="95" height="95" rx="4" fill="#1f7a68" stroke="#34d399" stroke-width="2" />
+                <g transform="translate(578, 198)">
+                  <circle cx="16" cy="14" r="10" fill="#2b192e" stroke="#ff3b5c" stroke-width="2.6" />
+                  <rect x="4" y="26" width="24" height="46" rx="6" fill="#2b192e" stroke="#ff3b5c" stroke-width="2.6" />
+                </g>
+                <g stroke="#00f5a0" stroke-width="2">
+                  <line x1="391" y1="225" x2="397" y2="225" />
+                  <line x1="403" y1="225" x2="409" y2="225" />
+                  <line x1="400" y1="216" x2="400" y2="222" />
+                  <line x1="400" y1="228" x2="400" y2="234" />
+                </g>
+              </svg>
+            </div>
+
+            <!-- AFTER LAYER (Live DWM 5x5 Matrix) -->
+            <div class="scene-layer after-layer" id="afterLayer">
+              <img id="afterPhoto" class="custom-photo" alt="Filtered Uploaded Preview" />
+              <svg id="afterSvg" class="scene-art" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <linearGradient id="skyG2" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1a3a6c" />
+                    <stop offset="55%" stop-color="#3a6b9c" />
+                    <stop offset="100%" stop-color="#d48a58" />
+                  </linearGradient>
+                  <linearGradient id="wallL2" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#6e4b3a" />
+                    <stop offset="100%" stop-color="#9e6d52" />
+                  </linearGradient>
+                  <linearGradient id="wallD2" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#191d26" />
+                    <stop offset="100%" stop-color="#0d1017" />
+                  </linearGradient>
+                </defs>
+                <rect width="800" height="260" fill="url(#skyG2)" />
+                <rect y="260" width="800" height="190" fill="#3a332c" />
+                <polygon points="0,450 320,260 480,260 800,450" fill="#473f37" />
+                <polygon points="0,40 270,115 270,340 0,420" fill="url(#wallL2)" />
+                <polygon points="800,30 510,110 510,345 800,430" fill="url(#wallD2)" />
+                <rect x="545" y="165" width="95" height="155" fill="#12151e" stroke="#262c3a" stroke-width="2" />
+                <rect x="175" y="215" width="95" height="95" rx="4" fill="#1f7a68" stroke="#34d399" stroke-width="2" />
+                <g transform="translate(578, 198)">
+                  <circle cx="16" cy="14" r="10" fill="#2b192e" stroke="#ff3b5c" stroke-width="2.6" />
+                  <rect x="4" y="26" width="24" height="46" rx="6" fill="#2b192e" stroke="#ff3b5c" stroke-width="2.6" />
+                </g>
+                <g stroke="#00f5a0" stroke-width="2">
+                  <line x1="391" y1="225" x2="397" y2="225" />
+                  <line x1="403" y1="225" x2="409" y2="225" />
+                  <line x1="400" y1="216" x2="400" y2="222" />
+                  <line x1="400" y1="228" x2="400" y2="234" />
+                </g>
+              </svg>
+            </div>
+
+            <div class="split-line" id="splitLine"></div>
+            <div class="split-knob" id="splitKnob" title="Kéo qua lại để so sánh Trước / Sau">◄►</div>
+            <div class="split-tag left">TRƯỚC · GỐC 1.0×</div>
+            <div class="split-tag right">SAU · GAME++ DWM 5×5</div>
           </div>
 
-          <div class="game-scene">
-            <svg class="scene-art" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
-              <!-- Sky & Sun -->
-              <defs>
-                <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#1a3a6c" />
-                  <stop offset="55%" stop-color="#3a6b9c" />
-                  <stop offset="100%" stop-color="#d48a58" />
-                </linearGradient>
-                <linearGradient id="wallL" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#6e4b3a" />
-                  <stop offset="100%" stop-color="#9e6d52" />
-                </linearGradient>
-                <linearGradient id="wallDark" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#191d26" />
-                  <stop offset="100%" stop-color="#0d1017" />
-                </linearGradient>
-              </defs>
-              <rect width="800" height="260" fill="url(#skyG)" />
-              <rect y="260" width="800" height="190" fill="#3a332c" />
-              <!-- Floor perspective grid -->
-              <polygon points="0,450 320,260 480,260 800,450" fill="#473f37" />
-              <!-- Left Sandstone Site Wall -->
-              <polygon points="0,40 270,115 270,340 0,420" fill="url(#wallL)" />
-              <!-- Right Shadow Corner (tests Brightness & Contrast!) -->
-              <polygon points="800,30 510,110 510,345 800,430" fill="url(#wallDark)" />
-              <rect x="545" y="165" width="95" height="155" fill="#12151e" stroke="#262c3a" stroke-width="2" />
-              <!-- Radianite / Green Crate -->
-              <rect x="175" y="215" width="95" height="95" rx="4" fill="#1f7a68" stroke="#34d399" stroke-width="2" />
-              <!-- Enemy Silhouette in Dark Corner with Purple/Red Highlight Outline -->
-              <g transform="translate(578, 198)">
-                <circle cx="16" cy="14" r="10" fill="#2b192e" stroke="#ff3b5c" stroke-width="2.6" />
-                <rect x="4" y="26" width="24" height="46" rx="6" fill="#2b192e" stroke="#ff3b5c" stroke-width="2.6" />
-              </g>
-              <!-- Cyan Crosshair -->
-              <g stroke="#00f5a0" stroke-width="2">
-                <line x1="391" y1="225" x2="397" y2="225" />
-                <line x1="403" y1="225" x2="409" y2="225" />
-                <line x1="400" y1="216" x2="400" y2="222" />
-                <line x1="400" y1="228" x2="400" y2="234" />
-              </g>
-            </svg>
+          <!-- Client-Side Custom Photo Upload Toolbar -->
+          <div class="viewport-toolbar">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input type="file" id="customImgInput" accept="image/*" style="display:none" />
+              <button class="upload-btn" onclick="document.getElementById('customImgInput').click()" data-i18n="btn_upload_img">
+                🖼️ Thử trên ảnh của bạn
+              </button>
+              <button class="chip" id="btnResetPhoto" style="display:none" onclick="resetCustomPhoto()">↺ Ảnh mẫu FPS</button>
+            </div>
+            <span class="upload-note" data-i18n="upload_privacy">🔒 Xử lý 100% cục bộ trên trình duyệt (URL.createObjectURL), không tải ảnh lên server.</span>
           </div>
-
-          <div class="scene-badge">LIVE DWM 5×5 MATRIX PREVIEW</div>
         </div>
 
-        <!-- Live Controls -->
+        <!-- Right: Live Controls + Paste GPP-Code + Deep Link -->
         <div class="sim-controls">
           <div>
-            <div class="ctrl-header" style="margin-bottom:10px;">
-              <h3 data-i18n="sim_title">🎛️ Kéo Thử Bộ Lọc Màu Trực Tiếp</h3>
+            <div class="ctrl-header" style="margin-bottom:8px;">
+              <h3 data-i18n="sim_title">🎛️ Kéo Thử Ma Trận 5×5 &amp; So Sánh</h3>
             </div>
             <div class="preset-chips">
-              <button class="chip active" onclick="setSimPreset(1.75, 1.08, 0.02, 'VALPRO', this)">🎯 Valorant Pro</button>
-              <button class="chip" onclick="setSimPreset(1.70, 1.12, 0.05, 'VALDARK', this)">🌑 Map Tối</button>
-              <button class="chip" onclick="setSimPreset(1.82, 1.10, 0.03, 'CS2PRO', this)">🔫 CS2 Max</button>
-              <button class="chip" onclick="setSimPreset(1.00, 1.00, 0.00, 'ORIGIN', this)">👁️ Màu Gốc (Tắt)</button>
+              <button class="chip active" onclick="setSimPreset(1.75, 1.08, 0.02, 0.00, 'VALPRO', this)">🎯 Valorant Pro</button>
+              <button class="chip" onclick="setSimPreset(1.70, 1.12, 0.05, 0.00, 'VALDARK', this)">🌑 Map Tối</button>
+              <button class="chip" onclick="setSimPreset(1.82, 1.10, 0.03, 0.00, 'CS2PRO', this)">🔫 CS2 Max</button>
+              <button class="chip" onclick="setSimPreset(1.00, 0.96, -0.02, 0.42, 'NIGHT', this)">🌙 Dịu Mắt Đêm</button>
+              <button class="chip" onclick="setSimPreset(1.00, 1.00, 0.00, 0.00, 'ORIGIN', this)">👁️ Màu Gốc</button>
             </div>
           </div>
 
@@ -794,72 +623,208 @@
               </div>
               <input type="range" id="briSlider" min="-0.20" max="0.20" step="0.01" value="0.02" oninput="onSliderChange('CUSTOM')" />
             </div>
+            <div class="slider-row">
+              <div class="slider-top">
+                <span>Warmth (Ánh vàng dịu mắt - W)</span>
+                <span class="slider-val" id="warmVal">0.00</span>
+              </div>
+              <input type="range" id="warmSlider" min="0.00" max="1.00" step="0.01" value="0.00" oninput="onSliderChange('CUSTOM')" />
+            </div>
           </div>
 
           <div>
-            <div style="font-size:0.8rem;font-weight:700;color:var(--text-sub);margin-bottom:6px;" data-i18n="sim_hud_pos">
-              Thử đổi vị trí thanh HUD xuyên chuột:
+            <div style="font-size:0.78rem;font-weight:700;color:var(--text-sub);margin-bottom:6px;" data-i18n="sim_hud_pos">
+              Thử đổi vị trí thanh HUD xuyên chuột (đủ 6 góc màn hình):
             </div>
-            <div class="pos-row">
-              <button class="chip" onclick="setHudPos('top_left')">↖ Trái-Trên</button>
-              <button class="chip active" onclick="setHudPos('top_center')">⬆ Giữa-Trên</button>
-              <button class="chip" onclick="setHudPos('top_right')">↗ Phải-Trên</button>
-              <button class="chip" onclick="setHudPos('bottom_center')">⬇ Giữa-Dưới</button>
+            <div class="pos-row" id="hudPosButtons">
+              <button class="chip" onclick="setHudPos('top_left', this)">↖ Trái-Trên</button>
+              <button class="chip active" onclick="setHudPos('top_center', this)">⬆ Giữa-Trên</button>
+              <button class="chip" onclick="setHudPos('top_right', this)">↗ Phải-Trên</button>
+              <button class="chip" onclick="setHudPos('bottom_left', this)">↙ Trái-Dưới</button>
+              <button class="chip" onclick="setHudPos('bottom_center', this)">⬇ Giữa-Dưới</button>
+              <button class="chip" onclick="setHudPos('bottom_right', this)">↘ Phải-Dưới</button>
             </div>
           </div>
 
-          <div class="code-box">
-            <code id="liveGppCode">GPP1-VALPRO-S175-C108-B+02-W00</code>
-            <button class="copy-btn" id="simCopyBtn" onclick="copyCurrentCode()" data-i18n="btn_copy">Copy Mã</button>
+          <!-- Paste / Preview / Share / Deep-Link GPP-Code -->
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="code-paste-row">
+              <input type="text" id="gppCodeInput" class="code-input" value="GPP1-VALPRO-S175-C108-B+02-W00" aria-label="GPP-Code" spellcheck="false" />
+              <button class="copy-btn ghost" onclick="applyPastedCode()">Áp Thử</button>
+            </div>
+            <div class="code-actions">
+              <button class="copy-btn" id="simCopyBtn" onclick="copyCurrentCode()" data-i18n="btn_copy">📋 Copy Mã</button>
+              <button class="copy-btn ghost" id="simShareBtn" onclick="copyShareUrl()" data-i18n="btn_share">🔗 Copy Link (?code=)</button>
+              <a class="copy-btn deep" id="deepLinkBtn" href="gamepp://apply/GPP1-VALPRO-S175-C108-B+02-W00" data-i18n="btn_deeplink">⚡ Áp vào Game++</a>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- UI SHOWCASE & BENCHMARK COMPARISON -->
+  <section id="showcase" class="section" style="padding-top:14px;">
+    <div class="container">
+      <div class="section-head">
+        <h2 data-i18n="ui_h2">Giao Diện Dark / Light Đồng Bộ &amp; Benchmark Thực Tế</h2>
+        <p data-i18n="ui_sub">Chuyển đổi tức thì Obsidian Dark và Daylight Studio Light (WCAG AAA), đồng thời kiểm chứng hiệu năng đối chiếu PresentMon / CapFrameX.</p>
+      </div>
+
+      <div class="showcase-tabs">
+        <button class="chip active" id="btnShowDark" onclick="setMockTheme('dark')">🌙 Obsidian Dark UI</button>
+        <button class="chip" id="btnShowLight" onclick="setMockTheme('light')">☀️ Daylight Studio Light UI</button>
+      </div>
+
+      <div class="showcase-grid" style="margin-bottom:28px;">
+        <!-- Interactive Dashboard Mock matching real Game++ v4.0 UI -->
+        <div class="ui-mock" id="uiMockCard">
+          <div class="ui-mock-bar">
+            <span>⚡ Game++ v4.0.0 Native C++20 · By NgNamm</span>
+            <span style="color:var(--emerald);font-family:'JetBrains Mono',monospace;">DWM 5×5 GPU · 3.1 MB RAM</span>
+          </div>
+          <div class="ui-mock-body">
+            <div class="ui-mock-nav">
+              <div class="ui-nav-pill active">🎨 Bộ Lọc Màu</div>
+              <div class="ui-nav-pill">🎮 Game Profiles</div>
+              <div class="ui-nav-pill">🎯 HUD &amp; Crosshair</div>
+              <div class="ui-nav-pill">⌨️ Phím Tắt</div>
+              <div class="ui-nav-pill">⚙️ Hệ Thống Pro</div>
+            </div>
+            <div class="ui-mock-main">
+              <div class="ui-stat-row">
+                <div class="ui-stat">FPS Thực Tế<strong>248 FPS</strong></div>
+                <div class="ui-stat">1% Low / FT<strong>192 · 4.0ms</strong></div>
+                <div class="ui-stat">GPU / CPU<strong>54°C · 68°C</strong></div>
+              </div>
+              <div class="ui-bars">
+                <div>Saturation: <strong>175% (1.75×)</strong><div class="ui-bar-track"><div class="ui-bar-fill" style="width:63%"></div></div></div>
+                <div>Contrast: <strong>108% (1.08×)</strong><div class="ui-bar-track"><div class="ui-bar-fill" style="width:40%"></div></div></div>
+                <div>Brightness: <strong>+2% (+0.02)</strong><div class="ui-bar-track"><div class="ui-bar-fill" style="width:55%"></div></div></div>
+              </div>
+              <div style="font-size:0.74rem;opacity:0.8;">
+                ✓ Auto-Profile: <strong>VALORANT-Win64-Shipping.exe</strong> (SetWinEventHook 0% CPU) · Deep Link <strong>gamepp://</strong> Ready
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- In-Game HUD + Static Crosshair Visual Preview -->
+        <div class="bento-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div>
+            <div style="font-size:0.78rem;color:var(--cyan);font-weight:800;margin-bottom:8px;">IN-GAME OVERLAY PREVIEW (BORDERLESS / FLIP MODEL)</div>
+            <div style="position:relative;height:150px;border-radius:12px;background:radial-gradient(circle at center,#1a2638,#090d16);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;">
+              <div class="demo-hud top_center" style="position:absolute;top:10px;font-size:0.68rem;padding:4px 10px;">
+                <span class="hud-brand"><span class="pill-dot"></span>GAME++</span>
+                <span class="hud-sep">│</span><span class="hud-fps">248 FPS</span>
+                <span class="hud-sep">│</span><span class="hud-temp">1%L 192</span>
+                <span class="hud-sep">│</span><span class="hud-temp">54°C</span>
+              </div>
+              <!-- Static Crosshair Preview -->
+              <svg width="48" height="48" viewBox="0 0 48 48">
+                <g stroke="#04070e" stroke-width="4"><line x1="12" y1="24" x2="20" y2="24"/><line x1="28" y1="24" x2="36" y2="24"/><line x1="24" y1="12" x2="24" y2="20"/><line x1="24" y1="28" x2="24" y2="36"/></g>
+                <g stroke="#00f5a0" stroke-width="2"><line x1="12" y1="24" x2="20" y2="24"/><line x1="28" y1="24" x2="36" y2="24"/><line x1="24" y1="12" x2="24" y2="20"/><line x1="24" y1="28" x2="24" y2="36"/></g>
+                <circle cx="24" cy="24" r="1.6" fill="#00f5a0" />
+              </svg>
+            </div>
+          </div>
+          <p style="font-size:0.86rem;">
+            <strong>Static Crosshair 64×64</strong> &amp; <strong>GDI+ HUD</strong> dùng <code>UpdateLayeredWindow</code> xuyên chuột, chỉ render khi thông số đổi — không chạm DirectX/Vulkan và <strong>0% CPU</strong> khi đang đấu súng.
+          </p>
+        </div>
+      </div>
+
+      <!-- Benchmark Comparison Table (PresentMon / CapFrameX) -->
+      <div class="bench-wrap">
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th>Tiêu chí đo đạc (1080p / 2K Borderless)</th>
+              <th>Không dùng Overlay (Baseline)</th>
+              <th>Game++ v4.0 Native C++20</th>
+              <th>Overlay Inject Hook (RTSS / GeForce)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sai lệch Avg FPS (đối chiếu PresentMon / CapFrameX)</td>
+              <td>0.0% (Mốc chuẩn)</td>
+              <td class="bench-good">0.0% (DWM 5×5 / NVAPI / ADLX / IGCL)</td>
+              <td class="bench-warn">-0.5% đến -2.5%</td>
+            </tr>
+            <tr>
+              <td>CPU sử dụng khi chạy nền / trong game</td>
+              <td>0.0%</td>
+              <td class="bench-good">&lt; 0.1% (SetWinEventHook 0% polling)</td>
+              <td class="bench-warn">0.8% – 2.5%</td>
+            </tr>
+            <tr>
+              <td>RAM thực tế khi đóng về System Tray</td>
+              <td>0 MB</td>
+              <td class="bench-good">~1.8 – 4.1 MB (On-Demand WebView2)</td>
+              <td class="bench-warn">80 – 350 MB</td>
+            </tr>
+            <tr>
+              <td>Tốc độ chụp ảnh chuẩn màu 1080p / 2K (SIMD AVX2)</td>
+              <td>N/A</td>
+              <td class="bench-good">0.88 ms (1080p) · 1.92 ms (2K)</td>
+              <td class="bench-warn">15 – 45 ms</td>
+            </tr>
+            <tr>
+              <td>Tương thích Anti-Cheat (Vanguard / FACEIT / VAC)</td>
+              <td>100%</td>
+              <td class="bench-good">100% (Không Hook, Không Inject, 0 Driver)</td>
+              <td class="bench-warn">Dễ bị chặn ở chế độ Trusted / Faceit</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <!-- FEATURES BENTO -->
-  <section id="features" class="section">
+  <section id="features" class="section" style="padding-top:16px;">
     <div class="container">
       <div class="section-head">
         <h2 data-i18n="feat_h2">Vũ Khí Tối Thượng Cho PC &amp; Laptop Gaming</h2>
-        <p data-i18n="feat_sub">Thiết kế tinh gọn, chiếm dưới 0.1% CPU và giải quyết trọn vẹn mọi bất tiện khi chơi FPS trên Windows 10/11.</p>
+        <p data-i18n="feat_sub">Thiết kế C++20 tinh gọn (&lt;0.1% CPU), hỗ trợ đa hãng GPU và khép kín hệ sinh thái chia sẻ mã màu.</p>
       </div>
 
       <div class="bento-grid">
         <div class="bento-card">
           <div class="bento-icon">⚡</div>
-          <h3 data-i18n="f1_t">Hybrid DWM 5×5 + NVAPI — 0% Tụt FPS</h3>
-          <p data-i18n="f1_d">Hỗ trợ đồng thời Ma trận màu DWM 5×5 cho mọi màn hình Laptop Optimus (Intel/AMD iGPU) và NVAPI Hardware Vibrance cho PC card rời NVIDIA.</p>
+          <h3 data-i18n="f1_t">Hybrid DWM 5×5 + NVAPI / ADLX / IGCL</h3>
+          <p data-i18n="f1_d">Hỗ trợ Ma trận màu DWM 5×5 cho mọi Laptop Optimus, đồng thời tích hợp backend phần cứng cho NVIDIA NVAPI, AMD ADLX và Intel IGCL.</p>
         </div>
 
         <div class="bento-card">
           <div class="bento-icon">🎯</div>
-          <h3 data-i18n="f2_t">HUD GDI+ Khử Răng Cưa Xuyên Chuột</h3>
-          <p data-i18n="f2_d">Vẽ bằng UpdateLayeredWindow Per-Pixel Alpha sắc nét tuyệt đối, chọn 6 góc màn hình &amp; 9 chỉ số phần cứng, xuyên chuột 100% không làm văng tâm.</p>
+          <h3 data-i18n="f2_t">HUD GDI+ &amp; Static Crosshair Xuyên Chuột</h3>
+          <p data-i18n="f2_d">HUD Per-Pixel Alpha 6 góc + 9 chỉ số, kết hợp Tâm ngắm tĩnh 64×64 vẽ 1 lần không tốn CPU, xuyên chuột 100%.</p>
         </div>
 
         <div class="bento-card">
           <div class="bento-icon">📊</div>
-          <h3 data-i18n="f3_t">Đo FPS Phần Cứng WDDM Kernel</h3>
-          <p data-i18n="f3_d">Đọc bộ đếm khung hình VidPnSource không cần quyền Admin, đo chuẩn mức FPS vượt trần màn hình (170–400+ FPS) trong Valorant/CS2 kèm tổng kết sau trận.</p>
+          <h3 data-i18n="f3_t">WDDM Kernel + Tùy Chọn Pro ETW FPS</h3>
+          <p data-i18n="f3_d">Đo FPS vượt trần màn hình không cần Admin qua WDDM, kèm tùy chọn Pro Telemetry ETW (DxgKrnl) đo 1% Low chuẩn theo từng tiến trình game.</p>
         </div>
 
         <div class="bento-card">
           <div class="bento-icon">📸</div>
-          <h3 data-i18n="f4_t">Chụp Màn Hình Chuẩn Màu &lt;2ms C++</h3>
-          <p data-i18n="f4_d">Nhân trực tiếp Ma trận 5×5 Fixed-Point lên khung hình Full HD chỉ trong dưới 2ms, lưu PNG nét căng và chép thẳng vào Clipboard để Ctrl+V lên Discord.</p>
+          <h3 data-i18n="f4_t">Chụp Màn Hình SIMD AVX2 (&lt;1ms @ 1080p)</h3>
+          <p data-i18n="f4_d">Vector hóa phép nhân ma trận 5×5 bằng AVX2/SSE2 (nhanh hơn 7.4×), lưu PNG chuẩn màu và chép thẳng vào Clipboard.</p>
         </div>
 
         <div class="bento-card">
-          <div class="bento-icon">⌨️</div>
-          <h3 data-i18n="f5_t">Giao Diện Dark / Light Đồng Bộ &amp; Phím Tắt</h3>
-          <p data-i18n="f5_d">Thiết kế Obsidian Dark &amp; Daylight Studio Light tương phản chuẩn WCAG AAA cực dịu mắt, đồng bộ thanh tiêu đề Windows 11, tự giải phóng RAM khi đóng cửa sổ.</p>
+          <div class="bento-icon">🔗</div>
+          <h3 data-i18n="f5_t">Deep Link gamepp:// &amp; Event Auto-Profile</h3>
+          <p data-i18n="f5_d">Bấm 1 nút trên web là áp thẳng mã màu vào Game++ qua Named Pipe khóa theo User SID; chuyển profile game tức thì bằng SetWinEventHook (0% CPU).</p>
         </div>
 
         <div class="bento-card">
-          <div class="bento-icon">🌙</div>
-          <h3 data-i18n="f6_t">Per-Game Profiles &amp; Lọc Đêm</h3>
-          <p data-i18n="f6_d">Mỗi tựa game một cấu hình màu riêng. Ban đêm tự làm ấm dịu mắt ngoài Desktop và tự động ngắt lọc vàng ngay giây phút bạn Alt+Tab vào trận đấu.</p>
+          <div class="bento-icon">⚙️</div>
+          <h3 data-i18n="f6_t">Tự Đổi Hz / Power Plan &amp; 4 Lớp Bảo Vệ Màu</h3>
+          <p data-i18n="f6_d">Tùy chọn tăng Hz màn hình + High Performance khi vào game và tự trả về trạng thái gốc + khôi phục ma trận màu 1.0 khi thoát hoặc nhấn Ctrl+Alt+Shift+R.</p>
         </div>
       </div>
     </div>
@@ -869,8 +834,8 @@
   <section id="presets" class="section" style="padding-top:16px;">
     <div class="container">
       <div class="section-head">
-        <h2 data-i18n="pre_h2">🔗 Hệ Sinh Thái Mã Màu Chia Sẻ (GPP-Code)</h2>
-        <p data-i18n="pre_sub">Copy mã bên dưới và nhấn "Dán Mã (Clipboard)" trong ứng dụng Game++ để áp dụng ngay trong 1 giây!</p>
+        <h2 data-i18n="pre_h2">🔗 Hệ Sinh Thái Mã Màu Chia Sẻ (GPP-Code &amp; Deep Link)</h2>
+        <p data-i18n="pre_sub">Xem thử ngay trên ảnh của bạn, copy mã hoặc bấm "Áp vào App" để truyền thẳng vào Game++ v4.0 đang chạy!</p>
       </div>
 
       <div class="preset-grid">
@@ -879,7 +844,11 @@
             <h4>🎯 Valorant — Pro Esports Vibrance</h4>
             <span>GPP1-VALPRO-S175-C108-B+02-W00</span>
           </div>
-          <button class="copy-btn" onclick="copyText('GPP1-VALPRO-S175-C108-B+02-W00', this)">Copy</button>
+          <div class="preset-btns">
+            <button class="copy-btn ghost" onclick="previewPresetCode('GPP1-VALPRO-S175-C108-B+02-W00')">Thử Web</button>
+            <button class="copy-btn" onclick="copyText('GPP1-VALPRO-S175-C108-B+02-W00', this)">Copy</button>
+            <a class="copy-btn deep" href="gamepp://apply/GPP1-VALPRO-S175-C108-B+02-W00">⚡ App</a>
+          </div>
         </div>
 
         <div class="preset-item">
@@ -887,7 +856,11 @@
             <h4>🌑 Valorant — Sáng Góc Khuất (Bind / Lotus)</h4>
             <span>GPP1-VALDARK-S170-C112-B+05-W00</span>
           </div>
-          <button class="copy-btn" onclick="copyText('GPP1-VALDARK-S170-C112-B+05-W00', this)">Copy</button>
+          <div class="preset-btns">
+            <button class="copy-btn ghost" onclick="previewPresetCode('GPP1-VALDARK-S170-C112-B+05-W00')">Thử Web</button>
+            <button class="copy-btn" onclick="copyText('GPP1-VALDARK-S170-C112-B+05-W00', this)">Copy</button>
+            <a class="copy-btn deep" href="gamepp://apply/GPP1-VALDARK-S170-C112-B+05-W00">⚡ App</a>
+          </div>
         </div>
 
         <div class="preset-item">
@@ -895,7 +868,11 @@
             <h4>🔫 Counter-Strike 2 — Tách Nền Địch Cực Đại</h4>
             <span>GPP1-CS2PRO-S182-C110-B+03-W00</span>
           </div>
-          <button class="copy-btn" onclick="copyText('GPP1-CS2PRO-S182-C110-B+03-W00', this)">Copy</button>
+          <div class="preset-btns">
+            <button class="copy-btn ghost" onclick="previewPresetCode('GPP1-CS2PRO-S182-C110-B+03-W00')">Thử Web</button>
+            <button class="copy-btn" onclick="copyText('GPP1-CS2PRO-S182-C110-B+03-W00', this)">Copy</button>
+            <a class="copy-btn deep" href="gamepp://apply/GPP1-CS2PRO-S182-C110-B+03-W00">⚡ App</a>
+          </div>
         </div>
 
         <div class="preset-item">
@@ -903,7 +880,11 @@
             <h4>🎬 Game AAA / Black Myth: Wukong — Cinema</h4>
             <span>GPP1-CINEMA-S130-C112-B-01-W00</span>
           </div>
-          <button class="copy-btn" onclick="copyText('GPP1-CINEMA-S130-C112-B-01-W00', this)">Copy</button>
+          <div class="preset-btns">
+            <button class="copy-btn ghost" onclick="previewPresetCode('GPP1-CINEMA-S130-C112-B-01-W00')">Thử Web</button>
+            <button class="copy-btn" onclick="copyText('GPP1-CINEMA-S130-C112-B-01-W00', this)">Copy</button>
+            <a class="copy-btn deep" href="gamepp://apply/GPP1-CINEMA-S130-C112-B-01-W00">⚡ App</a>
+          </div>
         </div>
       </div>
     </div>
@@ -915,9 +896,9 @@
       <div class="safety-banner">
         <h3 data-i18n="safe_h3">🛡️ Minh Bạch Mã Nguồn — An Toàn Tuyệt Đối Với Anti-Cheat</h3>
         <p data-i18n="safe_p">
-          Game++ tuyệt đối KHÔNG đọc/ghi bộ nhớ tiến trình game (No OpenProcess VM), KHÔNG tiêm DLL, KHÔNG hook DirectX/Vulkan và KHÔNG nạp driver nhân nhạy cảm (WinRing0). Toàn bộ mã nguồn được công khai minh bạch 100% trên GitHub.
+          Game++ tuyệt đối KHÔNG đọc/ghi bộ nhớ tiến trình game (No OpenProcess VM), KHÔNG tiêm DLL, KHÔNG hook DirectX/Vulkan và KHÔNG nạp driver nhân nhạy cảm (WinRing0). Lưu ý minh bạch: do không hook đồ họa, thanh HUD GDI+ &amp; Static Crosshair hoạt động trên chế độ Borderless Windowed &amp; DXGI Flip Model (không vẽ đè lên Fullscreen Exclusive cũ), và bộ đếm WDDM VIDPNSOURCE (&lt; 0.1% CPU) đo tốc độ lật hình cấp màn hình (bạn có thể bật Pro ETW nếu cần đo riêng từng tiến trình game).
         </p>
-        <a class="btn-primary" href="https://github.com/NgNam1204/GamePlusPlus/releases/latest/download/Game%2B%2B.exe">
+        <a class="btn-primary" id="footerDlLink" href="https://github.com/NgNam1204/GamePlusPlus/releases/latest/download/Game%2B%2B.exe">
           <span>📥</span>
           <span data-i18n="safe_cta">Tải miễn phí Game++.exe v4.0.0 Native ngay</span>
         </a>
@@ -939,26 +920,48 @@
     const LUMA_R = 0.2126, LUMA_G = 0.7152, LUMA_B = 0.0722;
     let currentTag = 'VALPRO';
     let currentLang = 'vi';
+    let currentObjectUrl = null;
+    let splitPct = 50;
 
-    function updateMatrix(tag) {
-      const s = parseFloat(document.getElementById('satSlider').value);
-      const c = parseFloat(document.getElementById('conSlider').value);
-      const b = parseFloat(document.getElementById('briSlider').value);
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+    function parseGppCode(raw) {
+      if (!raw || typeof raw !== 'string') return null;
+      const m = raw.trim().toUpperCase().match(/GPP1-([A-Z0-9_]{2,14})-S(\d{3})-C(\d{3})-B([+-]\d{2})(?:-W(\d{2}))?/);
+      if (!m) return null;
+      return {
+        tag: m[1].slice(0, 10),
+        s: clamp(parseInt(m[2], 10) / 100, 1.00, 2.20),
+        c: clamp(parseInt(m[3], 10) / 100, 0.80, 1.50),
+        b: clamp(parseInt(m[4], 10) / 100, -0.20, 0.20),
+        w: clamp((m[5] ? parseInt(m[5], 10) : 0) / 100, 0.00, 1.00)
+      };
+    }
+
+    function updateMatrix(tag, syncUrl = false) {
+      const s = clamp(parseFloat(document.getElementById('satSlider').value), 1.00, 2.20);
+      const c = clamp(parseFloat(document.getElementById('conSlider').value), 0.80, 1.50);
+      const b = clamp(parseFloat(document.getElementById('briSlider').value), -0.20, 0.20);
+      const w = clamp(parseFloat(document.getElementById('warmSlider').value), 0.00, 1.00);
 
       document.getElementById('satVal').textContent = s.toFixed(2);
       document.getElementById('conVal').textContent = c.toFixed(2);
       document.getElementById('briVal').textContent = (b >= 0 ? '+' : '') + b.toFixed(2);
+      document.getElementById('warmVal').textContent = w.toFixed(2);
 
       const sr = (1 - s) * LUMA_R;
       const sg = (1 - s) * LUMA_G;
       const sb = (1 - s) * LUMA_B;
       const t = 0.5 * (1 - c) + b;
 
-      // SVG feColorMatrix uses column-vector form: R' = m0*R + m1*G + m2*B + m3*A + m4
+      const wr = 1 + 0.04 * w;
+      const wg = 1 - 0.06 * w;
+      const wb = 1 - 0.28 * w;
+
       const vals = [
-        (c * (sr + s)).toFixed(4), (c * sg).toFixed(4),       (c * sb).toFixed(4),       0, t.toFixed(4),
-        (c * sr).toFixed(4),       (c * (sg + s)).toFixed(4), (c * sb).toFixed(4),       0, t.toFixed(4),
-        (c * sr).toFixed(4),       (c * sg).toFixed(4),       (c * (sb + s)).toFixed(4), 0, t.toFixed(4),
+        (c * (sr + s) * wr).toFixed(4), (c * sg * wr).toFixed(4),       (c * sb * wr).toFixed(4),       0, (t * wr).toFixed(4),
+        (c * sr * wg).toFixed(4),       (c * (sg + s) * wg).toFixed(4), (c * sb * wg).toFixed(4),       0, (t * wg).toFixed(4),
+        (c * sr * wb).toFixed(4),       (c * sg * wb).toFixed(4),       (c * (sb + s) * wb).toFixed(4), 0, (t * wb).toFixed(4),
         0, 0, 0, 1, 0
       ].join(' ');
       document.getElementById('feMatrixNode').setAttribute('values', vals);
@@ -967,7 +970,17 @@
       const cInt = String(Math.round(c * 100)).padStart(3, '0');
       const bInt = Math.round(b * 100);
       const bStr = (bInt >= 0 ? '+' : '-') + String(Math.abs(bInt)).padStart(2, '0');
-      document.getElementById('liveGppCode').textContent = `GPP1-${tag}-S${sInt}-C${cInt}-B${bStr}-W00`;
+      const wStr = String(Math.round(w * 100)).padStart(2, '0');
+      const code = `GPP1-${tag}-S${sInt}-C${cInt}-B${bStr}-W${wStr}`;
+
+      document.getElementById('gppCodeInput').value = code;
+      document.getElementById('deepLinkBtn').setAttribute('href', 'gamepp://apply/' + code);
+
+      if (syncUrl && window.history && window.history.replaceState) {
+        const u = new URL(window.location.href);
+        u.searchParams.set('code', code);
+        window.history.replaceState({}, '', u.toString());
+      }
     }
 
     function onSliderChange(tag) {
@@ -975,69 +988,218 @@
       updateMatrix(currentTag);
     }
 
-    function setSimPreset(s, c, b, tag, btn) {
+    function setSimPreset(s, c, b, w, tag, btn) {
       document.getElementById('satSlider').value = s;
       document.getElementById('conSlider').value = c;
       document.getElementById('briSlider').value = b;
+      document.getElementById('warmSlider').value = w;
       currentTag = tag;
       document.querySelectorAll('.preset-chips .chip').forEach(el => el.classList.remove('active'));
       if (btn) btn.classList.add('active');
       updateMatrix(tag);
     }
 
-    function setHudPos(pos) {
+    function applyPastedCode() {
+      const inp = document.getElementById('gppCodeInput');
+      const dec = parseGppCode(inp.value);
+      if (!dec) {
+        inp.style.color = '#ff4655';
+        setTimeout(() => { inp.style.color = ''; }, 900);
+        return;
+      }
+      setSimPreset(dec.s, dec.c, dec.b, dec.w, dec.tag, null);
+      updateMatrix(dec.tag, true);
+    }
+
+    function previewPresetCode(code) {
+      document.getElementById('gppCodeInput').value = code;
+      applyPastedCode();
+      document.getElementById('simulator').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    document.getElementById('gppCodeInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') applyPastedCode();
+    });
+
+    // Before-After Split Slider Dragging
+    function setSplitPosition(pct) {
+      splitPct = clamp(pct, 2, 98);
+      document.getElementById('afterLayer').style.clipPath = `inset(0 0 0 ${splitPct}%)`;
+      document.getElementById('splitLine').style.left = splitPct + '%';
+      document.getElementById('splitKnob').style.left = splitPct + '%';
+    }
+    (function initSplitSlider() {
+      const vp = document.getElementById('splitViewport');
+      let dragging = false;
+      const moveFromEvent = (e) => {
+        const rect = vp.getBoundingClientRect();
+        const clientX = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+        const pct = ((clientX - rect.left) / rect.width) * 100;
+        setSplitPosition(pct);
+      };
+      vp.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        vp.setPointerCapture(e.pointerId);
+        moveFromEvent(e);
+      });
+      vp.addEventListener('pointermove', (e) => { if (dragging) moveFromEvent(e); });
+      vp.addEventListener('pointerup', () => { dragging = false; });
+      vp.addEventListener('pointercancel', () => { dragging = false; });
+    })();
+
+    // Client-Side Custom Photo Upload (100% local URL.createObjectURL)
+    document.getElementById('customImgInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+      currentObjectUrl = URL.createObjectURL(file);
+
+      const bImg = document.getElementById('beforePhoto');
+      const aImg = document.getElementById('afterPhoto');
+      bImg.src = currentObjectUrl;
+      aImg.src = currentObjectUrl;
+      bImg.style.display = 'block';
+      aImg.style.display = 'block';
+      document.getElementById('beforeSvg').style.display = 'none';
+      document.getElementById('afterSvg').style.display = 'none';
+      document.getElementById('btnResetPhoto').style.display = 'inline-block';
+    });
+
+    function resetCustomPhoto() {
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = null;
+      }
+      document.getElementById('beforePhoto').style.display = 'none';
+      document.getElementById('afterPhoto').style.display = 'none';
+      document.getElementById('beforeSvg').style.display = 'block';
+      document.getElementById('afterSvg').style.display = 'block';
+      document.getElementById('btnResetPhoto').style.display = 'none';
+      document.getElementById('customImgInput').value = '';
+    }
+
+    function setHudPos(pos, btn) {
       const hud = document.getElementById('demoHud');
       hud.className = 'demo-hud ' + pos;
+      if (btn) {
+        document.querySelectorAll('#hudPosButtons .chip').forEach(el => el.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }
+
+    function setMockTheme(mode) {
+      const card = document.getElementById('uiMockCard');
+      card.classList.toggle('light', mode === 'light');
+      document.getElementById('btnShowDark').classList.toggle('active', mode !== 'light');
+      document.getElementById('btnShowLight').classList.toggle('active', mode === 'light');
     }
 
     function copyText(txt, btnEl) {
-      navigator.clipboard.writeText(txt);
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
       const old = btnEl.textContent;
       btnEl.textContent = '✓ Copied!';
       setTimeout(() => { btnEl.textContent = old; }, 1600);
     }
 
     function copyCurrentCode() {
-      const txt = document.getElementById('liveGppCode').textContent;
-      copyText(txt, document.getElementById('simCopyBtn'));
+      copyText(document.getElementById('gppCodeInput').value, document.getElementById('simCopyBtn'));
+    }
+
+    function copyShareUrl() {
+      const code = document.getElementById('gppCodeInput').value;
+      const u = new URL(window.location.href);
+      u.searchParams.set('code', code);
+      copyText(u.toString(), document.getElementById('simShareBtn'));
+    }
+
+    function copySha256() {
+      copyText(document.getElementById('sha256Display').textContent, document.getElementById('btnCopySha'));
+    }
+
+    // Live GitHub Releases API (with graceful static fallback on rate-limit)
+    async function loadGitHubReleaseStats() {
+      try {
+        const res = await fetch('https://api.github.com/repos/NgNam1204/GamePlusPlus/releases?per_page=10', {
+          headers: { 'Accept': 'application/vnd.github+json' }
+        });
+        if (!res.ok) return;
+        const releases = await res.json();
+        if (!Array.isArray(releases) || releases.length === 0) return;
+
+        let totalDl = 0;
+        releases.forEach(r => {
+          (r.assets || []).forEach(a => {
+            if (typeof a.download_count === 'number') totalDl += a.download_count;
+          });
+        });
+
+        const latest = releases[0];
+        const ver = latest.tag_name || 'v4.0.0';
+        const exeAsset = (latest.assets || []).find(a => a.name && a.name.toLowerCase().endsWith('.exe'));
+
+        document.getElementById('metaVersion').textContent = ver;
+        document.getElementById('metaDownloads').textContent = totalDl.toLocaleString();
+        if (latest.html_url) document.getElementById('metaReleaseLink').href = latest.html_url;
+
+        if (exeAsset) {
+          const sizeStr = exeAsset.size >= 1024 * 1024
+            ? (exeAsset.size / (1024 * 1024)).toFixed(2) + ' MB'
+            : Math.round(exeAsset.size / 1024) + ' KB';
+          document.getElementById('metaSize').textContent = sizeStr;
+          if (exeAsset.browser_download_url && exeAsset.browser_download_url.startsWith('https://github.com/')) {
+            document.getElementById('heroDlLink').href = exeAsset.browser_download_url;
+            document.getElementById('navDlLink').href = exeAsset.browser_download_url;
+            document.getElementById('footerDlLink').href = exeAsset.browser_download_url;
+          }
+        }
+      } catch (_) {
+        // Giữ nguyên fallback tĩnh khi offline hoặc bị GitHub rate-limit
+      }
     }
 
     const I18N = {
       en: {
         nav_sim: 'Live Demo',
+        nav_ui: 'UI & Benchmarks',
         nav_feat: 'Features',
         nav_presets: 'Preset Codes',
         nav_safe: 'Anti-Cheat Safe',
         nav_dl: '⬇ Download .exe',
-        hero_badge: 'Official v4.0.0 Native C++20 • Ultra-Lean 1.56 MB (~2–4 MB RAM) • By NgNamm',
+        hero_badge: 'Official v4.0.0 Native C++20 • Ultra-Lean <660 KB (~2–4 MB RAM) • By NgNamm',
         hero_title: 'Zero-FPS-Drop <span class="gradient-text">Digital Vibrance</span> &amp; Click-Through Esports HUD',
-        hero_sub: '100% Native C++20 Hybrid DWM 5×5 & NVAPI display suite for Desktop PCs & Optimus Laptops. High-contrast Dark & Light UI that releases RAM to ~2–4 MB when closed to System Tray.',
-        cta_download: 'Download Game++.exe v4.0 (1.56 MB)',
+        hero_sub: '100% Native C++20 Hybrid DWM 5×5 + NVIDIA NVAPI / AMD ADLX / Intel IGCL display suite for Desktop PCs & Optimus Laptops. Features Static Crosshair, <1ms AVX2 capture, 1-click gamepp:// deep links & ~2–4 MB in-game RAM.',
+        cta_download: 'Download Game++.exe (Windows 10/11 x64)',
         cta_github: 'Star on GitHub',
         trust_1: '✓ 100% Safe with Riot Vanguard / FACEIT / VAC',
-        trust_2: '✓ Native C++20 (1.56 MB .exe · ~2–4 MB In-Game RAM)',
-        trust_3: '✓ Uncapped WDDM Kernel FPS without Admin',
-        sim_title: '🎛️ Try Live 5×5 Color Filter Simulator',
-        sim_hud_pos: 'Preview customizable click-through HUD anchors:',
-        btn_copy: 'Copy Code',
+        trust_2: '✓ Native C++20 (<0.1% CPU · ~1.8–4.1 MB In-Game RAM)',
+        trust_3: '✓ DLL-Hijack Hardened + Ed25519 Updater + No UPX',
+        btn_upload_img: '🖼️ Try on your own screenshot',
+        upload_privacy: '🔒 100% client-side (URL.createObjectURL) — your image is never uploaded.',
+        sim_title: '🎛️ Live 5×5 Matrix & Before/After Split',
+        sim_hud_pos: 'Preview click-through HUD anchors (all 6 screen corners):',
+        btn_copy: '📋 Copy Code',
+        btn_share: '🔗 Share URL (?code=)',
+        btn_deeplink: '⚡ Open in Game++',
+        ui_h2: 'Unified Dark/Light UI & Real Benchmarks',
+        ui_sub: 'Switch instantly between Obsidian Dark and Daylight Studio Light (WCAG AAA), backed by PresentMon / CapFrameX verification.',
         feat_h2: 'Engineered For Competitive Gamers',
-        feat_sub: 'Ultra-lightweight (<0.1% CPU), solving missing Digital Vibrance and bulky overlays on Windows 10/11.',
-        f1_t: 'Hybrid DWM 5×5 + NVAPI — 0% FPS Loss',
-        f1_d: 'Supports universal OS DWM 5×5 GPU matrices on Intel/AMD Optimus Gaming Laptops plus hardware Digital Vibrance via NVAPI on desktop NVIDIA GPUs.',
-        f2_t: 'Per-Pixel Alpha GDI+ HUD',
-        f2_d: 'Anti-aliased UpdateLayeredWindow pill HUD with 6 screen anchors, 9 toggleable metrics, and 100% mouse click-through.',
-        f3_t: 'WDDM Kernel Uncapped FPS',
-        f3_d: 'Reads VidPnSource hardware frame counters without Admin rights, tracking 170–400+ FPS in Independent Flip games plus Post-Match Analytics.',
-        f4_t: '<2ms C++ True-Filter Screenshot',
-        f4_d: 'Fixed-point C++20 pixel transform reproduces vibrant colors in under 2ms, saves PNG, and copies straight to Windows Clipboard.',
-        f5_t: 'Unified High-Contrast Dark/Light UI',
-        f5_d: 'WCAG AAA Obsidian Dark & Daylight Studio Light themes synced with Win11 DWM titlebar, custom Keybind Recorder, and Auto-Updater.',
-        f6_t: 'Per-Game Profiles & Night Warmth',
-        f6_d: 'Dedicated color settings per game executable. Protects your eyes with warm tint on Desktop and auto-disables warmth inside games.',
+        feat_sub: 'Ultra-lightweight C++20 (<0.1% CPU) with multi-vendor GPU support and closed-loop GPP-Code ecosystem.',
+        f1_t: 'Hybrid DWM 5×5 + NVAPI / ADLX / IGCL',
+        f1_d: 'Universal OS DWM 5×5 matrices for Optimus Laptops plus hardware backends for NVIDIA NVAPI, AMD ADLX & Intel IGCL.',
+        f2_t: 'Per-Pixel Alpha HUD & Static Crosshair',
+        f2_d: 'Anti-aliased 6-corner HUD + 64×64 click-through Static Crosshair rendered once at 0% CPU.',
+        f3_t: 'WDDM Kernel + Optional Pro ETW FPS',
+        f3_d: 'Admin-free uncapped WDDM FPS plus opt-in ETW DxgKrnl per-process 1% Low & Frametime telemetry.',
+        f4_t: 'AVX2 SIMD Capture (<1ms @ 1080p)',
+        f4_d: 'Vectorized 5×5 fixed-point transform (7.4× faster) saves vibrant PNGs straight to Clipboard.',
+        f5_t: 'gamepp:// Deep Link & 0% CPU Profiles',
+        f5_d: 'Apply web presets in 1 click via Same-User SID Named Pipe IPC and instant SetWinEventHook game detection.',
+        f6_t: 'Auto Hz / Power Plan & 4-Layer Safety',
+        f6_d: 'Opt-in game refresh rate & High Performance switching with guaranteed restore + Ctrl+Alt+Shift+R panic reset.',
         pre_h2: '🔗 Shareable Color Preset Ecosystem (GPP-Code)',
-        pre_sub: 'Copy any code below and click "Apply Code" inside Game++ to apply in 1 second!',
+        pre_sub: 'Preview right on your own photo, copy code, or click App to apply directly via gamepp:// deep link!',
         safe_h3: '🛡️ 100% Open-Source & Anti-Cheat Safe C++20 Architecture',
-        safe_p: 'Game++ NEVER reads/writes game process memory, NEVER injects DLLs, NEVER hooks DirectX/Vulkan, and NEVER loads vulnerable kernel drivers (WinRing0).',
+        safe_p: 'Game++ NEVER reads/writes game process memory, NEVER injects DLLs, NEVER hooks DirectX/Vulkan, and NEVER loads WinRing0. Transparent note: without graphics hooks, the GDI+ HUD & Static Crosshair render over Borderless Windowed & DXGI Flip Model (not legacy Fullscreen Exclusive), and WDDM VIDPNSOURCE (<0.1% CPU) measures display-level flips (opt-in Pro ETW available for per-process stats).',
         safe_cta: 'Download Game++.exe v4.0.0 Free'
       }
     };
@@ -1055,7 +1217,18 @@
       });
     }
 
-    updateMatrix('VALPRO');
+    // Boot: đọc URL query ?code=GPP1-... nếu có, sau đó tải thống kê GitHub Releases API
+    (function boot() {
+      const urlCode = new URLSearchParams(window.location.search).get('code');
+      const dec = urlCode ? parseGppCode(urlCode) : null;
+      if (dec) {
+        setSimPreset(dec.s, dec.c, dec.b, dec.w, dec.tag, null);
+      } else {
+        updateMatrix('VALPRO');
+      }
+      setSplitPosition(50);
+      loadGitHubReleaseStats();
+    })();
   </script>
 </body>
 </html>

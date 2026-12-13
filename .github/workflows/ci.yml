@@ -1,0 +1,46 @@
+name: CI — Build & Security Self-Test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-msvc-x64:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC x64 Developer Environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Configure CMake (MSVC Release + Hardening)
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build Game++.exe
+        run: cmake --build build --config Release
+
+      - name: Run Automated Security Self-Test (--self-test --ci)
+        run: |
+          $exe = "build/out/Game++.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList "--self-test --ci" -PassThru -Wait
+          Write-Host "Self-test exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+
+      - name: Verify PE Hardening Flags (ASLR / DEP / HighEntropyVA / CFG)
+        run: |
+          $bytes = [System.IO.File]::ReadAllBytes("build/out/Game++.exe")
+          $peOff = [BitConverter]::ToInt32($bytes, 0x3C)
+          $dllChar = [BitConverter]::ToUInt16($bytes, $peOff + 24 + 70)
+          Write-Host ("DllCharacteristics: 0x{0:X4}" -f $dllChar)
+          if (($dllChar -band 0x4160) -ne 0x4160) {
+            Write-Error "Missing required PE security flags (HIGH_ENTROPY_VA | DYNAMIC_BASE | NX_COMPAT | GUARD_CF)"
+            exit 1
+          }

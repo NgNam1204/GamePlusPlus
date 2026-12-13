@@ -1,15 +1,28 @@
-# Byte-compiled / cache
+# Byte-compiled / Python cache (legacy)
 __pycache__/
 *.py[cod]
 *$py.class
 
-# PyInstaller build artifacts
+# Build & output directories
 build/
+build_cmake/
 dist/
+release_assets/
 *.spec
+cpp/*.res
+cpp/*.o
+cpp/*.obj
 
-# Logs & temporary files
+# User local configuration & portable marker (never commit personal config!)
+config.json
+portable.flag
+community_presets.local.json
+
+# Logs & temporary updater files
 *.log
 *.tmp
+*.part
+*.verified
 *.exe.new
 _update_gameplusplus.cmd
+gpp_update_swap.bat
