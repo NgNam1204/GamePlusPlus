@@ -192,6 +192,7 @@ public:
         wc.hIcon = iconLg ? iconLg : LoadIconW(nullptr, IDI_APPLICATION);
         wc.hIconSm = iconSm ? iconSm : wc.hIcon;
         wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+        wc.hbrBackground = CreateSolidBrush(RGB(11, 15, 25)); // Nền tối chống chớp trắng khi khởi tạo WebView2
         wc.lpfnWndProc = wnd_proc;
         RegisterClassExW(&wc);
 
@@ -208,8 +209,11 @@ public:
 
         ShowWindow(hwnd_, SW_SHOW);
         UpdateWindow(hwnd_);
-        resize_bounds();
-        if (controller_) controller_->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
+        if (controller_) {
+            controller_->put_IsVisible(TRUE);
+            resize_bounds();
+            controller_->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
+        }
     }
 
     ~LeanWebViewWindow() {
@@ -247,6 +251,7 @@ public:
         int sx = (GetSystemMetrics(SM_CXSCREEN) - fw) / 2;
         int sy = std::max(24, (GetSystemMetrics(SM_CYSCREEN) - fh) / 2);
         SetWindowPos(hwnd_, nullptr, sx, sy, fw, fh, SWP_NOZORDER | SWP_NOACTIVATE);
+        resize_bounds();
     }
 
     void bind(const std::string& name, SyncRpcFn fn) {

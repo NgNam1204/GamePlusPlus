@@ -706,6 +706,15 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR lpCmdLine, int) {
     // P0.1: Khóa cứng thứ tự tìm kiếm DLL chỉ trong System32 trước khi nạp bất kỳ mô-đun nào!
     gpp::sec::init_process_dll_mitigations();
 
+    // Bật Per-Monitor DPI v2 ngay từ đầu tiến trình trước khi tạo bất kỳ cửa sổ Win32 nào (tránh lệch kích thước WebView2)
+    {
+        auto u32 = gpp::sec::SecureLibrary::load_system(L"user32.dll");
+        using SetDpiCtx_t = BOOL(WINAPI*)(HANDLE);
+        if (auto fn = u32.get_proc<SetDpiCtx_t>("SetProcessDpiAwarenessContext")) {
+            fn(reinterpret_cast<HANDLE>(static_cast<intptr_t>(-4)));
+        }
+    }
+
     int argc = 0;
     LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     if (argv && argc >= 2 && std::wcscmp(argv[1], L"--apply-update") == 0) {
