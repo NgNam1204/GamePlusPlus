@@ -407,8 +407,21 @@ private:
 
         switch (msg) {
             case WM_SIZE:
+                if (wp != SIZE_MINIMIZED) self->resize_bounds();
+                return 0;
+            case WM_EXITSIZEMOVE:
                 self->resize_bounds();
                 return 0;
+            case WM_DPICHANGED: {
+                auto* suggested = reinterpret_cast<const RECT*>(lp);
+                if (suggested) {
+                    SetWindowPos(hwnd, nullptr, suggested->left, suggested->top,
+                                 suggested->right - suggested->left, suggested->bottom - suggested->top,
+                                 SWP_NOZORDER | SWP_NOACTIVATE);
+                }
+                self->resize_bounds();
+                return 0;
+            }
             case WM_GETMINMAXINFO: {
                 auto* mmi = reinterpret_cast<LPMINMAXINFO>(lp);
                 if (self->min_pt_.x > 0 && self->min_pt_.y > 0) mmi->ptMinTrackSize = self->min_pt_;
