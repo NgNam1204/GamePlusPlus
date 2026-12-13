@@ -6,7 +6,7 @@
     "architecture": {
         "64bit": {
             "url": "https://github.com/NgNam1204/GamePlusPlus/releases/download/v4.0.0/Game++.exe",
-            "hash": "REPLACE_WITH_RELEASE_SHA256_FROM_SHA256SUMS_TXT"
+            "hash": "61f7f18a04005324c7cebaab5eea3dbddbec3fb4442ccfd4ca3e9857137b0ff1"
         }
     },
     "bin": "Game++.exe",

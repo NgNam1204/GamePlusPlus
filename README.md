@@ -6,12 +6,12 @@
 
 # ⚡ Game++ v4.0 — Native C++20 Pro Gaming Display, HUD & Telemetry Suite
 
-**~300–658 KB Standalone C++20 Binary • ~2–4 MB In-Game RAM • Hybrid DWM 5×5 + NVAPI/ADLX/IGCL • GDI+ HUD & Crosshair • WDDM/ETW FPS • Deep Link `gamepp://`**
+**464 KB Standalone C++20 Binary • ~2–4 MB In-Game RAM • Hybrid DWM 5×5 + NVAPI/ADLX/IGCL • GDI+ HUD & Crosshair • WDDM/ETW FPS • Deep Link `gamepp://`**
 
 *Designed & Crafted **By NgNamm***
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-00D4FF?style=for-the-badge&logo=windows&logoColor=white)](#)
-[![Core](https://img.shields.io/badge/Core-Native%20C%2B%2B20%20(%3C660%20KB)-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)](#)
+[![Core](https://img.shields.io/badge/Core-Native%20C%2B%2B20%20(464%20KB)-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)](#)
 [![RAM](https://img.shields.io/badge/In--Game%20RAM-~2--4%20MB-10B981?style=for-the-badge)](#)
 [![Anti-Cheat](https://img.shields.io/badge/Anti--Cheat-100%25%20Safe%20(Vanguard%20%2F%20FACEIT%20%2F%20VAC)-FF4655?style=for-the-badge)](#)
 [![License](https://img.shields.io/badge/License-MIT-6366F1?style=for-the-badge)](LICENSE)
@@ -25,7 +25,7 @@
 ## 🇻🇳 Giới Thiệu (Tiếng Việt)
 
 **Game++ v4.0.0 (Native C++20 Edition)** *(phát triển bởi **NgNamm**)* là bước lột xác toàn diện từ nguyên mẫu Python sang **kiến trúc C++20 gốc siêu nhẹ**:
-- **Dung lượng độc lập siêu nhỏ (`~300–450 KB` bản MSVC CI / `657.5 KB` bản MinGW static):** Nén toàn bộ giao diện bằng Windows Compression API (`cabinet.dll` MSZIP), loại bỏ hoàn toàn `<iostream>/<sstream>` và không dùng UPX — chạy ngay lập tức không cần cài thư viện phụ trợ.
+- **Dung lượng độc lập chỉ `464 KB` (bản phát hành chính thức MSVC x64 / `659 KB` bản tự build MinGW static):** Giảm **70.4%** so với bản v4.0 đầu tiên (`1.56 MB`), nén giao diện bằng `cabinet.dll` MSZIP, không dùng UPX và kèm chứng thực **SLSA Build Provenance**.
 - **Chỉ tốn `~1.8 – 4.1 MB RAM` & `< 0.1% CPU` khi chiến Game:** Giao diện bảng điều khiển sử dụng cơ chế **On-Demand Lifecycle** (`Microsoft::WRL::ComPtr` WebView2) và chuyển đổi hồ sơ game thuần sự kiện qua `SetWinEventHook` (`0% CPU` polling).
 - **Hệ thống giao diện đồng bộ tương phản cao (`Obsidian Pro Dark` & `Daylight Studio Light`):** Đồng bộ màu thanh tiêu đề gốc Windows 11 (`DWM Immersive Theme`) và chuẩn hóa độ tương phản chữ WCAG AAA ở cả chế độ Sáng lẫn Tối — dịu mắt, rõ nét tuyệt đối trên mọi màn hình.
 
@@ -61,7 +61,7 @@ Sao chép bất kỳ mã nào dưới đây $\rightarrow$ Mở **Game++** $\righ
 
 **Game++ v4.0.0 (Native C++20 Edition)** *(crafted **By NgNamm**)* is an ultra-lean Windows display enhancer, per-pixel alpha GDI+ hardware HUD, and WDDM kernel FPS telemetry suite built for competitive gamers.
 
-- **Ultra-Lean Native Footprint:** `~300–658 KB` standalone 64-bit C++20 executable consuming just **`~1.8–4.1 MB` RAM** and **`< 0.1% CPU`** in-game thanks to its On-Demand WebView2 Settings architecture and event-driven `SetWinEventHook` profile switcher.
+- **Ultra-Lean Native Footprint:** `464 KB` official MSVC x64 standalone C++20 executable (`659 KB` local MinGW static) consuming just **`~1.8–4.1 MB` RAM** and **`< 0.1% CPU`** in-game thanks to its On-Demand WebView2 Settings architecture and event-driven `SetWinEventHook` profile switcher.
 - **Multi-Vendor Hybrid Color Engine (`DWM 5×5` + `NVAPI` / `AMD ADLX` / `Intel IGCL`):** Works universally on Optimus Gaming Laptops via OS-level `Magnification.dll` 5×5 GPU matrices while also supporting direct hardware color backends on NVIDIA, AMD, and Intel GPUs.
 - **Closed-Loop Ecosystem & Pro Micro-Utilities:** Interactive web simulator with Before/After split slider, local custom image preview, `gamepp://apply/<GPP-Code>` deep links (Same-User SID Named Pipe IPC), Static Crosshair overlay, optional Pro ETW FPS telemetry, and opt-in Auto Hz / Power Plan switching.
 - **Unified High-Contrast UI (`Obsidian Pro Dark` & `Daylight Studio Light`):** WCAG AAA readability in both Dark and Light modes, seamlessly synchronized with native Windows 11 DWM titlebar theming.
