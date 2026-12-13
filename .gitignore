@@ -18,7 +18,8 @@ config.json
 portable.flag
 community_presets.local.json
 
-# Logs & temporary updater files
+# Logs, maintainer helper & temporary updater files
+publish_github.py
 *.log
 *.tmp
 *.part
