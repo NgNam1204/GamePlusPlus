@@ -10,6 +10,6 @@ ReleaseDate: 2026-12-13
 Installers:
   - Architecture: x64
     InstallerUrl: https://github.com/NgNam1204/GamePlusPlus/releases/download/v4.0.0/Game++.exe
-    InstallerSha256: 31017BC0B609A38F594D99E3D5D113AD773C9414A54359EA2E2A09B6201A9657
+    InstallerSha256: F6676DBFF863B495940B0C6D99417B227136974A46542E40A60CE1E1E0EB9849
 ManifestType: installer
 ManifestVersion: 1.6.0
