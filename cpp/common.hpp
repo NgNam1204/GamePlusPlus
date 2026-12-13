@@ -641,7 +641,9 @@ inline DecodedGppCode decode_gpp_code(std::string_view text) {
     int b_i = (b_sign == '-') ? -b_abs : b_abs;
 
     if (sv.size() >= 18 && sv[14] == '-' && up(sv[15]) == 'W') {
-        if (!parse_fixed_int(sv.substr(16, 2), w_i)) return res;
+        size_t w_len = 2;
+        if (sv.size() >= 19 && sv[18] >= '0' && sv[18] <= '9') w_len = 3;
+        if (!parse_fixed_int(sv.substr(16, w_len), w_i)) return res;
     }
 
     res.valid = true;

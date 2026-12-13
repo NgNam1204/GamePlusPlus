@@ -46,14 +46,16 @@
 
 Sao chép bất kỳ mã nào dưới đây $\rightarrow$ Mở **Game++** $\rightarrow$ Dán vào ô **GPP-Code** và nhấn **`✨ Áp dụng mã`**:
 
-| Tựa Game / Mục đích | Mã Chia Sẻ (`GPP-Code`) | Thông số (`Sat / Con / Bri`) |
+| Tựa Game / Mục đích | Mã Chia Sẻ (`GPP-Code`) | Thông số (`Sat / Con / Bri / Warm`) |
 | :--- | :--- | :---: |
-| **Valorant — Pro Esports Vibrance** | `GPP1-VALPRO-S175-C108-B+02-W00` | `1.75` / `1.08` / `+0.02` |
-| **Valorant — Sáng Góc Khuất (Bind / Lotus)** | `GPP1-VALDARK-S170-C112-B+05-W00` | `1.70` / `1.12` / `+0.05` |
-| **Valorant — Chống Chói Nắng (Breeze / Abyss)** | `GPP1-VALSUN-S160-C104-B-02-W00` | `1.60` / `1.04` / `-0.02` |
-| **Counter-Strike 2 — Max Enemy Visibility** | `GPP1-CS2PRO-S182-C110-B+03-W00` | `1.82` / `1.10` / `+0.03` |
-| **PUBG / Battle Royale — Foliage Spotter** | `GPP1-PUBG-S162-C114-B+04-W00` | `1.62` / `1.14` / `+0.04` |
-| **AAA Story / Black Myth: Wukong — Cinema** | `GPP1-CINEMA-S130-C112-B-01-W00` | `1.30` / `1.12` / `-0.01` |
+| **Valorant — Pro Esports Vibrance** | `GPP1-VALPRO-S175-C108-B+02-W00` | `1.75` / `1.08` / `+0.02` / `0.00` |
+| **Valorant — Sáng Góc Khuất (Bind / Lotus)** | `GPP1-VALDARK-S170-C112-B+05-W00` | `1.70` / `1.12` / `+0.05` / `0.00` |
+| **Valorant — Chống Chói Nắng (Breeze / Abyss)** | `GPP1-VALSUN-S160-C104-B-02-W00` | `1.60` / `1.04` / `-0.02` / `0.00` |
+| **Counter-Strike 2 — Max Enemy Visibility** | `GPP1-CS2PRO-S182-C110-B+03-W00` | `1.82` / `1.10` / `+0.03` / `0.00` |
+| **PUBG / Battle Royale — Foliage Spotter** | `GPP1-PUBG-S162-C114-B+04-W00` | `1.62` / `1.14` / `+0.04` / `0.00` |
+| **Apex Legends — High-Speed Tracking** | `GPP1-APEX-S168-C107-B+02-W00` | `1.68` / `1.07` / `+0.02` / `0.00` |
+| **AAA Story / Black Myth: Wukong — Cinema** | `GPP1-CINEMA-S130-C112-B-01-W00` | `1.30` / `1.12` / `-0.01` / `0.00` |
+| **Đọc Tài Liệu / Ban Đêm — Dịu Mắt Chống Mỏi** | `GPP1-NIGHT-S100-C096-B-02-W42` | `1.00` / `0.96` / `-0.02` / `0.42` |
 
 ---
 

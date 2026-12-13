@@ -865,6 +865,18 @@
 
         <div class="preset-item">
           <div class="preset-info">
+            <h4>☀️ Valorant — Chống Chói Nắng (Breeze / Abyss)</h4>
+            <span>GPP1-VALSUN-S160-C104-B-02-W00</span>
+          </div>
+          <div class="preset-btns">
+            <button class="copy-btn ghost" onclick="previewPresetCode('GPP1-VALSUN-S160-C104-B-02-W00')">Thử Web</button>
+            <button class="copy-btn" onclick="copyText('GPP1-VALSUN-S160-C104-B-02-W00', this)">Copy</button>
+            <a class="copy-btn deep" href="gamepp://apply/GPP1-VALSUN-S160-C104-B-02-W00">⚡ App</a>
+          </div>
+        </div>
+
+        <div class="preset-item">
+          <div class="preset-info">
             <h4>🔫 Counter-Strike 2 — Tách Nền Địch Cực Đại</h4>
             <span>GPP1-CS2PRO-S182-C110-B+03-W00</span>
           </div>
@@ -877,6 +889,30 @@
 
         <div class="preset-item">
           <div class="preset-info">
+            <h4>🌿 PUBG / Battle Royale — Nhìn Rõ Trong Cỏ &amp; Bóng Râm</h4>
+            <span>GPP1-PUBG-S162-C114-B+04-W00</span>
+          </div>
+          <div class="preset-btns">
+            <button class="copy-btn ghost" onclick="previewPresetCode('GPP1-PUBG-S162-C114-B+04-W00')">Thử Web</button>
+            <button class="copy-btn" onclick="copyText('GPP1-PUBG-S162-C114-B+04-W00', this)">Copy</button>
+            <a class="copy-btn deep" href="gamepp://apply/GPP1-PUBG-S162-C114-B+04-W00">⚡ App</a>
+          </div>
+        </div>
+
+        <div class="preset-item">
+          <div class="preset-info">
+            <h4>⚡ Apex Legends — Tương Phản Tốc Độ Cao</h4>
+            <span>GPP1-APEX-S168-C107-B+02-W00</span>
+          </div>
+          <div class="preset-btns">
+            <button class="copy-btn ghost" onclick="previewPresetCode('GPP1-APEX-S168-C107-B+02-W00')">Thử Web</button>
+            <button class="copy-btn" onclick="copyText('GPP1-APEX-S168-C107-B+02-W00', this)">Copy</button>
+            <a class="copy-btn deep" href="gamepp://apply/GPP1-APEX-S168-C107-B+02-W00">⚡ App</a>
+          </div>
+        </div>
+
+        <div class="preset-item">
+          <div class="preset-info">
             <h4>🎬 Game AAA / Black Myth: Wukong — Cinema</h4>
             <span>GPP1-CINEMA-S130-C112-B-01-W00</span>
           </div>
@@ -884,6 +920,18 @@
             <button class="copy-btn ghost" onclick="previewPresetCode('GPP1-CINEMA-S130-C112-B-01-W00')">Thử Web</button>
             <button class="copy-btn" onclick="copyText('GPP1-CINEMA-S130-C112-B-01-W00', this)">Copy</button>
             <a class="copy-btn deep" href="gamepp://apply/GPP1-CINEMA-S130-C112-B-01-W00">⚡ App</a>
+          </div>
+        </div>
+
+        <div class="preset-item">
+          <div class="preset-info">
+            <h4>🌙 Đọc Tài Liệu / Ban Đêm — Dịu Mắt Chống Mỏi</h4>
+            <span>GPP1-NIGHT-S100-C096-B-02-W42</span>
+          </div>
+          <div class="preset-btns">
+            <button class="copy-btn ghost" onclick="previewPresetCode('GPP1-NIGHT-S100-C096-B-02-W42')">Thử Web</button>
+            <button class="copy-btn" onclick="copyText('GPP1-NIGHT-S100-C096-B-02-W42', this)">Copy</button>
+            <a class="copy-btn deep" href="gamepp://apply/GPP1-NIGHT-S100-C096-B-02-W42">⚡ App</a>
           </div>
         </div>
       </div>
@@ -927,7 +975,7 @@
 
     function parseGppCode(raw) {
       if (!raw || typeof raw !== 'string') return null;
-      const m = raw.trim().toUpperCase().match(/GPP1-([A-Z0-9_]{2,14})-S(\d{3})-C(\d{3})-B([+-]\d{2})(?:-W(\d{2}))?/);
+      const m = raw.trim().toUpperCase().match(/GPP1-([A-Z0-9_]{2,14})-S(\d{3})-C(\d{3})-B([+-]\d{2})(?:-W(\d{2,3}))?/);
       if (!m) return null;
       return {
         tag: m[1].slice(0, 10),

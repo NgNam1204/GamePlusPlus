@@ -102,6 +102,8 @@ struct TrayAppContext {
             if (dec.warmth > 0.005f) {
                 c.night_warmth_enabled = true;
                 c.night_warmth = dec.warmth;
+            } else {
+                c.night_warmth_enabled = false;
             }
         }, true);
         filter_mode.store(gpp::FilterMode::ForceOn);
@@ -498,6 +500,10 @@ int run_automated_self_test(bool ci_headless = false) {
     if (!d.valid || std::fabs(d.saturation - 1.75f) > 0.01f || std::fabs(d.contrast - 1.08f) > 0.01f) return 10;
     if (gpp::decode_gpp_code("GPP1-BAD-S999-C000-B+99").saturation > 2.21f) return 101;
     if (gpp::decode_gpp_code("not_a_code").valid) return 102;
+    {
+        auto w100 = gpp::decode_gpp_code(gpp::encode_gpp_code(1.50f, 1.00f, 0.00f, 1.00f, "WARMMAX"));
+        if (!w100.valid || std::fabs(w100.warmth - 1.00f) > 0.01f) return 102;
+    }
 
     float nan_v = std::numeric_limits<float>::quiet_NaN();
     gpp::ColorMatrix5x5 m_nan = gpp::ColorMatrix5x5::build(nan_v, nan_v, nan_v, nan_v);

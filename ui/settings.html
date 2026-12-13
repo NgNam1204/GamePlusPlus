@@ -1495,9 +1495,11 @@ function renderPresets() {
       document.getElementById("rngSat").value = Math.round(p.saturation * 100);
       document.getElementById("rngCon").value = Math.round(p.contrast * 100);
       document.getElementById("rngBri").value = Math.round(p.brightness * 100);
-      if (p.warmth > 0.01) {
+      if (p.warmth > 0.005) {
         document.getElementById("rngWarm").value = Math.round(p.warmth * 100);
         document.getElementById("chkWarm").checked = true;
+      } else {
+        document.getElementById("chkWarm").checked = false;
       }
       await onColorSliderChange(true);
       document.getElementById("inpGppCode").value = makeGppCode(p.saturation, p.contrast, p.brightness, p.warmth, p.tag || "PRESET");
@@ -1521,9 +1523,11 @@ async function applyPastedGppCode() {
     document.getElementById("rngSat").value = Math.round(res.saturation * 100);
     document.getElementById("rngCon").value = Math.round(res.contrast * 100);
     document.getElementById("rngBri").value = Math.round(res.brightness * 100);
-    if (res.warmth > 0.01) {
+    if (res.warmth > 0.005) {
       document.getElementById("rngWarm").value = Math.round(res.warmth * 100);
       document.getElementById("chkWarm").checked = true;
+    } else {
+      document.getElementById("chkWarm").checked = false;
     }
     await onColorSliderChange(true);
     document.getElementById("inpGppCode").value = res.canonical;
