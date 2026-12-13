@@ -832,6 +832,13 @@ public:
         return write_unlocked();
     }
 
+    bool reset_to_defaults() {
+        std::lock_guard<std::mutex> lk(mu_);
+        cfg_ = AppConfig{};
+        cfg_.profiles["VALORANT-Win64-Shipping.exe"] = GameProfile{false, 1.70f, 1.06f, 0.02f};
+        return write_unlocked();
+    }
+
 private:
     mutable std::mutex mu_;
     std::wstring storage_dir_;

@@ -38,8 +38,8 @@ inline bool is_allowed_ipc_action(std::string_view act) noexcept {
         "copy_text", "apply_gpp_code", "sync_presets", "refresh_running_apps",
         "normalize_and_add_exe", "browse_exe", "save_whitelist", "save_hud",
         "save_crosshair", "save_hotkeys", "take_screenshot", "open_screenshots_dir",
-        "save_system", "save_pro_features", "set_mouse_raw", "trim_ram",
-        "check_update", "install_update", "open_url"
+        "save_system", "save_pro_features", "reset_all_defaults",
+        "set_mouse_raw", "trim_ram", "check_update", "install_update", "open_url"
     };
     for (std::string_view a : kAllowed) {
         if (act == a) return true;
@@ -589,6 +589,18 @@ private:
                     br_.recompute_color();
                     return std::string("{\"ok\":true,\"deeplink_registered\":") +
                            (is_gamepp_uri_scheme_registered() ? "true}" : "false}");
+                }
+                if (act == "reset_all_defaults") {
+                    br_.cfg_mgr->reset_to_defaults();
+                    set_startup_registry_enabled(false);
+                    register_gamepp_uri_scheme(true);
+                    if (br_.hotkeys) br_.hotkeys->reload_sync();
+                    if (br_.set_filter_mode) br_.set_filter_mode(FilterMode::Auto);
+                    if (br_.telemetry) br_.telemetry->notify_config_changed();
+                    if (br_.hud) br_.hud->invalidate();
+                    if (br_.recompute_color) br_.recompute_color();
+                    sync_win11_window_chrome(hwnd, true);
+                    return "{\"ok\":true}";
                 }
                 if (act == "set_mouse_raw") {
                     return set_mouse_raw_precision_1to1(p.get_bool("raw", true)) ? "{\"ok\":true}" : "{\"ok\":false}";

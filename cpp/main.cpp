@@ -606,7 +606,12 @@ int run_automated_self_test(bool ci_headless = false) {
             {
                 gpp::ConfigManager cm_port(fake_app, fake_roam);
                 if (!cm_port.is_portable() || cm_port.storage_dir() != fake_app) return 121;
+                cm_port.update([](gpp::AppConfig& c) { c.saturation = 2.15f; c.theme = "light"; c.crosshair.enabled = true; }, true);
+                if (!cm_port.reset_to_defaults()) return 126;
+                auto after = cm_port.snapshot();
+                if (after.theme != "dark" || std::fabs(after.saturation - 1.65f) > 0.01f || after.crosshair.enabled) return 127;
             }
+            if (!gpp::is_allowed_ipc_action("reset_all_defaults")) return 128;
 
             DeleteFileW((fake_roam + L"\\config.json").c_str());
             DeleteFileW((fake_app + L"\\config.json").c_str());

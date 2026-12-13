@@ -1074,6 +1074,7 @@ input[type="range"]::-webkit-slider-thumb {
             <button class="btn btn-sm" onclick="openExt('https://ngnam1204.github.io/GamePlusPlus/')">🌐 Trang chủ Game++</button>
             <button class="btn btn-sm" onclick="openExt('https://github.com/NgNam1204/GamePlusPlus')">⭐ GitHub Repository</button>
             <button class="btn btn-sm" onclick="trimRamNow()">🧹 Giải phóng RAM đệm ngay</button>
+            <button class="btn btn-sm btn-danger" id="btnFactoryReset" onclick="factoryResetAll()" data-i18n="btn_factory_reset">♻️ Khôi phục mặc định toàn bộ</button>
             <span id="lblConfigStorageMode" class="badge-pill" style="margin-left:auto" title="Config Path">%APPDATA% Mode</span>
           </div>
         </div>
@@ -1189,7 +1190,8 @@ const I18N = {
     pro_pwr_lbl: "Tự bật gói nguồn High Performance khi vào Game",
     pro_pwr_sub: "Kích hoạt Windows High Performance khi focus game và tự khôi phục Power Plan ban đầu ngay khi thoát.",
     pro_dl_lbl: "Deep Link web (gamepp://apply/<GPP-Code>)",
-    pro_dl_sub: "Đăng ký giao thức trong HKCU (không cần Admin) kết nối qua Named Pipe khóa theo User SID để bấm 1 nút trên web là áp màu ngay."
+    pro_dl_sub: "Đăng ký giao thức trong HKCU (không cần Admin) kết nối qua Named Pipe khóa theo User SID để bấm 1 nút trên web là áp màu ngay.",
+    btn_factory_reset: "♻️ Khôi phục mặc định toàn bộ"
   },
   en: {
     nav_color: "Color & Presets",
@@ -1274,7 +1276,8 @@ const I18N = {
     pro_pwr_lbl: "Auto High Performance Power Plan In-Game",
     pro_pwr_sub: "Switches to Windows High Performance on game focus and restores your previous Power Plan on exit.",
     pro_dl_lbl: "Web Deep Link Protocol (gamepp://apply/<GPP-Code>)",
-    pro_dl_sub: "Registers HKCU protocol (no Admin) over Same-User SID Named Pipe IPC for 1-click preset apply from the website."
+    pro_dl_sub: "Registers HKCU protocol (no Admin) over Same-User SID Named Pipe IPC for 1-click preset apply from the website.",
+    btn_factory_reset: "♻️ Factory Reset All Settings"
   }
 };
 
@@ -2039,7 +2042,33 @@ async function saveProFeatures() {
   toast(S.cfg.language === "en" ? "Saved Pro & Ecosystem settings" : "Đã lưu cấu hình Pro & Hệ sinh thái!");
 }
 
-async function initApp() {
+let _resetArmTimer = null;
+let _resetArmed = false;
+
+async function factoryResetAll() {
+  const btn = document.getElementById("btnFactoryReset");
+  const isEn = S.cfg && S.cfg.language === "en";
+  if (!_resetArmed) {
+    _resetArmed = true;
+    btn.textContent = isEn ? "⚠️ Click again to confirm reset" : "⚠️ Bấm lần nữa để xác nhận khôi phục";
+    clearTimeout(_resetArmTimer);
+    _resetArmTimer = setTimeout(() => {
+      _resetArmed = false;
+      btn.textContent = (S.cfg && S.cfg.language === "en") ? I18N.en.btn_factory_reset : I18N.vi.btn_factory_reset;
+    }, 4500);
+    return;
+  }
+  _resetArmed = false;
+  clearTimeout(_resetArmTimer);
+  const res = await gppInvoke("reset_all_defaults", {});
+  if (res && res.ok) {
+    await hydrateFromBackend();
+    btn.textContent = (S.cfg && S.cfg.language === "en") ? I18N.en.btn_factory_reset : I18N.vi.btn_factory_reset;
+    toast("♻️ Đã khôi phục toàn bộ cài đặt về mặc định ban đầu!");
+  }
+}
+
+async function hydrateFromBackend() {
   const init = await gppGetInitialPayload();
   S.cfg = init.config;
   S.presets = init.presets || [];
@@ -2138,7 +2167,10 @@ async function initApp() {
   }
   applyThemeAndLangUI();
   applyLiveTelemetry(init);
+}
 
+async function initApp() {
+  await hydrateFromBackend();
   window.addEventListener("resize", () => drawTelemetryChart());
   setInterval(async () => {
     try {
